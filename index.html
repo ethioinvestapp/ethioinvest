@@ -342,19 +342,6 @@
       cursor: not-allowed;
     }
 
-    .withdrawal-48h-notice-green {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid #22c55e;
-      color: #4ade80;
-      font-size: 0.76rem;
-      font-weight: 800;
-      line-height: 1.4;
-      text-align: center;
-    }
-
     .usd-equiv-hint {
       font-size: 0.72rem;
       color: #38bdf8;
@@ -1261,9 +1248,6 @@
             <div class="net-pay-row"><span>Net Pay =</span><span id="calcNetPay">0.00 ETB</span></div>
           </div>
           <button type="button" class="btn-primary" onclick="submitWithdrawal()">Submit</button>
-          <div class="withdrawal-48h-notice-green">
-            Withdrawal pending • በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.
-          </div>
           <div id="withdrawalSectionActivity" class="section-activity-footer"></div>
           <button type="button" class="back-to-tiles-btn" onclick="closeAllInnerPanels('bnav-home')">Back</button>
         </div>
@@ -1466,6 +1450,7 @@
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const USD_TO_ETB_RATE = 163.44;
     const REQUIRED_MSG = "This is required. Please fill it.";
+    const WITHDRAWAL_48H_NOTE_HTML = `<div style="margin-top:4px;color:#4ade80;font-weight:800;font-size:0.71rem;">በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.</div>`;
     const DEFAULT_WELCOME_ANNOUNCEMENT = {
       id: "welcome-ethioinvest-default",
       message: "EthioInvest: Hello, Wellcome to Ethio Invest Platform",
@@ -1561,8 +1546,8 @@
         if (inputEl) inputEl.placeholder = "Enter amount (ETB)";
         if (hintEl) {
           hintEl.innerText = !isNaN(val) && val > 0
-            ? `≈ $${(val / USD_TO_ETB_RATE).toFixed(2)} USD`
-            : "";
+            ? `≈ $${(val / USD_TO_ETB_RATE).toFixed(2)} USD (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
+            : `ETB option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
         }
       }
     }
@@ -2466,6 +2451,7 @@
             <div><strong>Amount:</strong> ${receipt.amount}</div>
             ${receipt.netPay ? `<div><strong>Net Pay (5% fee):</strong> ${receipt.netPay}</div>` : ""}
             <div><strong>Status:</strong> <span style="color:#facc15;font-weight:700;">${isWith ? "Withdrawal pending" : "Deposit pending"}</span></div>
+            ${isWith ? WITHDRAWAL_48H_NOTE_HTML : ""}
             <div><strong>Date:</strong> ${receipt.date}</div>
           `;
         }
@@ -3187,8 +3173,8 @@
         if (labelEl) labelEl.innerHTML = 'Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000 <span class="req-star">*</span>';
         if (hintEl) {
           hintEl.innerText = !isNaN(raw) && raw > 0
-            ? `≈ $${(raw / USD_TO_ETB_RATE).toFixed(2)} USD`
-            : "";
+            ? `≈ $${(raw / USD_TO_ETB_RATE).toFixed(2)} USD (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
+            : `ETB option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
         }
       }
 
@@ -3428,7 +3414,7 @@
                 : "Investment pending";
         const extra48hGreen =
           sec === "withdrawal"
-            ? `<div style="margin-top:4px;color:#4ade80;font-weight:800;font-size:0.71rem;">በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.</div>`
+            ? WITHDRAWAL_48H_NOTE_HTML
             : "";
         rightHtml = `<div><span class="tx-pending">${pendingLabel}</span>${extra48hGreen}</div>`;
       }
