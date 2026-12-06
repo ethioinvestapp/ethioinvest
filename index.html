@@ -362,6 +362,26 @@
       font-weight: 700;
     }
 
+    .app-action-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      line-height: 1.35;
+      text-align: center;
+      background: rgba(2, 132, 199, 0.16);
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+    }
+    .app-action-banner.show { display: block; }
+    .app-action-banner.ok {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: #22c55e;
+      color: #86efac;
+    }
+
     .intl-remit-box {
       background: rgba(2, 132, 199, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.45);
@@ -1008,6 +1028,8 @@
   </div>
 
   <div id="dashboard-section">
+    <div id="appActionBanner" class="app-action-banner" role="status"></div>
+
     <div class="balance-banner">
       <div class="balance-banner-top">
         <span class="balance-banner-title">Current Balance</span>
@@ -1050,7 +1072,7 @@
               </svg>
               <div class="bank-info"><strong>Telebirr</strong><span>0964488470</span></div>
             </div>
-            <button class="copy-sign-btn" onclick="copyReplaceSign(this, '0964488470')" title="Copy">⧉</button>
+            <button type="button" class="copy-sign-btn" onclick="copyReplaceSign(this, '0964488470')" title="Copy">⧉</button>
           </div>
 
           <div class="bank-card">
@@ -1070,7 +1092,7 @@
               </svg>
               <div class="bank-info"><strong>CBE</strong><span>1000298833585</span><small>SWIFT: CBETETAA</small></div>
             </div>
-            <button class="copy-sign-btn" onclick="copyReplaceSign(this, '1000298833585')" title="Copy">⧉</button>
+            <button type="button" class="copy-sign-btn" onclick="copyReplaceSign(this, '1000298833585')" title="Copy">⧉</button>
           </div>
 
           <div class="bank-card">
@@ -1086,7 +1108,7 @@
               </svg>
               <div class="bank-info"><strong>Abyssinia</strong><span>166455979</span><small>SWIFT: ABYSETAA</small></div>
             </div>
-            <button class="copy-sign-btn" onclick="copyReplaceSign(this, '166455979')" title="Copy">⧉</button>
+            <button type="button" class="copy-sign-btn" onclick="copyReplaceSign(this, '166455979')" title="Copy">⧉</button>
           </div>
 
           <!-- International / WorldRemit / Remitly Receiver Info Card -->
@@ -1127,7 +1149,13 @@
               <option value="CBE (1000298833585 • SWIFT: CBETETAA)">CBE - 1000298833585 (SWIFT: CBETETAA)</option>
               <option value="Bank of Abyssinia (166455979 • SWIFT: ABYSETAA)">Abyssinia - 166455979 (SWIFT: ABYSETAA)</option>
               <option value="WorldRemit / Remitly USD (Bawoke Desta Darcha)">WorldRemit / Remitly (USD) - Bawoke Desta Darcha</option>
+              <option value="USDT (TRC20 - USD)">USDT (TRC20 - USD)</option>
             </select>
+          </div>
+
+          <div class="form-group">
+            <label>Sender Name / Reference (Optional for USD & Bank)</label>
+            <input type="text" id="depSenderRef" placeholder="Sender name or transfer reference" />
           </div>
 
           <div class="form-group">
@@ -1156,7 +1184,7 @@
             </div>
           </div>
 
-          <button class="btn-success" onclick="submitDeposit()">Confirm</button>
+          <button type="button" class="btn-success" onclick="submitDeposit()">Confirm</button>
 
           <div id="depositSectionActivity" class="section-activity-footer"></div>
 
@@ -1185,6 +1213,7 @@
               <option value="CBE">CBE</option>
               <option value="Bank of Abyssinia">Abyssinia</option>
               <option value="WorldRemit / Remitly (USD)">WorldRemit / Remitly (USD)</option>
+              <option value="USDT (TRC20 - USD)">USDT (TRC20 - USD)</option>
             </select>
           </div>
           <div class="form-group">
@@ -1207,7 +1236,7 @@
             </div>
             <div class="net-pay-row"><span>Net Pay =</span><span id="calcNetPay">0.00 ETB</span></div>
           </div>
-          <button class="btn-primary" onclick="submitWithdrawal()">Submit</button>
+          <button type="button" class="btn-primary" onclick="submitWithdrawal()">Submit</button>
           <div class="withdrawal-48h-notice-green">
             Withdrawal pending • በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.
           </div>
@@ -1267,9 +1296,9 @@
           <h3>Profile & Referral</h3>
           <div class="bank-card">
             <div class="bank-info"><strong>Referral Link (+100 ETB to Inviter)</strong><span id="refLinkText" style="font-size: 0.7rem;">https://ethioinvestapp.github.io/ethioinvest/?ref=user</span></div>
-            <button class="copy-sign-btn" onclick="copyReferralReplaceSign(this)" title="Copy">⧉</button>
+            <button type="button" class="copy-sign-btn" onclick="copyReferralReplaceSign(this)" title="Copy">⧉</button>
           </div>
-          <button class="btn-success" onclick="simulateReferralBonus()">+100 ETB</button>
+          <button type="button" class="btn-success" onclick="simulateReferralBonus()">+100 ETB</button>
 
           <div class="profile-quick-actions">
             <button type="button" class="btn-primary" onclick="toggleInnerPanel('deposit', 'bnav-deposit')">💳 Deposit</button>
@@ -1292,28 +1321,28 @@
             <div class="pkg-head"><span>Starter (1,000 ETB)</span><span class="pkg-badge">7 Days • +50%</span></div>
             <div class="pkg-meta">Profit: +500 ETB • Total Return: 1,500 ETB • Payout: Every 1 Day (7 intervals)</div>
             <div class="pkg-user-tip">💡 High 50% return tier for starting capital with short 1-week lock-in.</div>
-            <button class="btn-primary" onclick="buyPackage(1000, 'Starter Plan', 500, 'Every 1 Day (7 intervals)')">Invest 1,000 ETB</button>
+            <button type="button" class="btn-primary" onclick="buyPackage(1000, 'Starter Plan', 500, 'Every 1 Day (7 intervals)')">Invest 1,000 ETB</button>
           </div>
 
           <div class="pkg-item">
             <div class="pkg-head"><span>Growth (10,000 ETB)</span><span class="pkg-badge">15 Days • +65%</span></div>
             <div class="pkg-meta">Profit: +6,500 ETB • Total Return: 16,500 ETB • Payout: Every 3 Days (5 intervals)</div>
             <div class="pkg-user-tip">💡 Strong 65% return with steady 3-day payout intervals.</div>
-            <button class="btn-primary" onclick="buyPackage(10000, 'Growth Plan', 6500, 'Every 3 Days (5 intervals)')">Invest 10,000 ETB</button>
+            <button type="button" class="btn-primary" onclick="buyPackage(10000, 'Growth Plan', 6500, 'Every 3 Days (5 intervals)')">Invest 10,000 ETB</button>
           </div>
 
           <div class="pkg-item">
             <div class="pkg-head"><span>Pro (50,000 ETB)</span><span class="pkg-badge">30 Days • +80%</span></div>
             <div class="pkg-meta">Profit: +40,000 ETB • Total Return: 90,000 ETB • Payout: Every 5 Days (6 intervals)</div>
             <div class="pkg-user-tip">💡 High-yield 80% plan designed for active investors over 30 days.</div>
-            <button class="btn-primary" onclick="buyPackage(50000, 'Pro Plan', 40000, 'Every 5 Days (6 intervals)')">Invest 50,000 ETB</button>
+            <button type="button" class="btn-primary" onclick="buyPackage(50000, 'Pro Plan', 40000, 'Every 5 Days (6 intervals)')">Invest 50,000 ETB</button>
           </div>
 
           <div class="pkg-item">
             <div class="pkg-head"><span>Max (200,000 ETB)</span><span class="pkg-badge">60 Days • +100%</span></div>
             <div class="pkg-meta">Profit: +200,000 ETB • Total Return: 400,000 ETB • Payout: Every 10 Days (6 intervals)</div>
             <div class="pkg-user-tip">💡 Maximum 100% double-return tier up to 200,000 ETB.</div>
-            <button class="btn-primary" onclick="buyPackage(200000, 'Executive Max Plan', 200000, 'Every 10 Days (6 intervals)')">Invest 200,000 ETB</button>
+            <button type="button" class="btn-primary" onclick="buyPackage(200000, 'Executive Max Plan', 200000, 'Every 10 Days (6 intervals)')">Invest 200,000 ETB</button>
           </div>
 
           <div id="packageSectionActivity" class="section-activity-footer"></div>
@@ -1370,7 +1399,7 @@
         <div id="panel-faq" class="inner-panel">
           <h3>Help / FAQ</h3>
           <p style="font-size: 0.74rem; color: var(--text-label); line-height: 1.45;">
-            • Screenshot (*) is required.<br />• Withdrawal fee is 5% (Min 300, Max 25,000 per tx, 100,000/day).<br />• International USD senders can send via WorldRemit / Remitly to Bawoke Desta Darcha (CBE SWIFT: CBETETAA / Abyssinia SWIFT: ABYSETAA).
+            • Screenshot (*) is required.<br />• Withdrawal fee is 5% (Min 300, Max 25,000 per tx, 100,000/day).<br />• International USD senders can send via WorldRemit / Remitly / USDT to Bawoke Desta Darcha (CBE SWIFT: CBETETAA / Abyssinia SWIFT: ABYSETAA).
           </p>
           <button type="button" class="back-to-tiles-btn" onclick="closeAllInnerPanels('bnav-home')">Back</button>
         </div>
@@ -1437,6 +1466,32 @@
     let activeTaskSelection = null;
     let isClaimingDailyTask = false;
     let taskCelebrationTimer = null;
+    let actionBannerTimer = null;
+
+    function initTelegramMiniAppIfPresent() {
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          window.Telegram.WebApp.ready();
+          if (typeof window.Telegram.WebApp.expand === "function") {
+            window.Telegram.WebApp.expand();
+          }
+        }
+      } catch (_) {}
+    }
+
+    function showAppBanner(message, isOk = false) {
+      const el = document.getElementById("appActionBanner");
+      if (!el) return;
+      if (actionBannerTimer) {
+        clearTimeout(actionBannerTimer);
+        actionBannerTimer = null;
+      }
+      el.innerText = message;
+      el.className = "app-action-banner show" + (isOk ? " ok" : "");
+      actionBannerTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, 4500);
+    }
 
     function getSelectedCurrency(selectId) {
       const el = document.getElementById(selectId);
@@ -1638,7 +1693,7 @@
           refreshDailyTaskButtonsUI();
         }, 2200);
       } catch (err) {
-        alert("Daily task claim error: " + err.message);
+        showAppBanner("Daily task claim error: " + err.message, false);
         if (modalBtn) {
           modalBtn.innerText = "Claim";
           modalBtn.disabled = false;
@@ -2077,7 +2132,7 @@
           saveSessionState();
           await finishClaimAndEnterDashboard();
         } catch (err2) {
-          alert("Bonus claim error: " + err2.message);
+          showAppBanner("Bonus claim error: " + err2.message, false);
           if (btn) {
             btn.innerText = "Claim";
             btn.disabled = false;
@@ -2260,13 +2315,19 @@
         localActivities = txList.map(row => {
           const sec = normalizeTxSection(row.type);
           const status = String(row.status || "pending").toLowerCase();
+          const methodStr = String(row.payment_method || "");
+          const isUsdRow = methodStr.includes("(USD)") || String(row.account_details || "").includes("[USD]");
+          const usdApprox = isUsdRow && Number(row.amount || 0) > 0
+            ? ` • $${(Number(row.amount || 0) / USD_TO_ETB_RATE).toFixed(2)} USD`
+            : "";
+
           let title = "";
           if (sec === "deposit") {
-            title = `Deposit ${formatAmtNumber(row.amount)} (${row.payment_method || "Bank"})`;
+            title = `Deposit ${formatAmtNumber(row.amount)} ETB${usdApprox} (${row.payment_method || "Bank"})`;
           } else if (sec === "withdrawal") {
-            title = `Withdrawal ${formatAmtNumber(row.amount)} (${row.payment_method || "Bank"})`;
+            title = `Withdrawal ${formatAmtNumber(row.amount)} ETB${usdApprox} (${row.payment_method || "Bank"})`;
           } else if (sec === "investment") {
-            title = `Investment ${formatAmtNumber(row.amount)} (${row.package_name || "Package"})`;
+            title = `Investment ${formatAmtNumber(row.amount)} ETB (${row.package_name || "Package"})`;
           } else {
             title = row.account_details
               ? `${row.account_details} (+${formatAmtNumber(row.amount)})`
@@ -2337,6 +2398,7 @@
           detailsEl.innerHTML = `
             <div><strong>Receipt ID:</strong> ${receipt.id}</div>
             <div><strong>Account:</strong> ${receipt.account}</div>
+            ${receipt.senderRef ? `<div><strong>Sender / Ref:</strong> ${receipt.senderRef}</div>` : ""}
             <div><strong>Amount:</strong> ${receipt.amount}</div>
             <div><strong>Status:</strong> Deposit pending</div>
             <div><strong>Date:</strong> ${receipt.date}</div>
@@ -2970,14 +3032,16 @@
     async function submitDeposit() {
       const cur = getSelectedCurrency("depCurrency");
       const method = document.getElementById("depMethod").value;
+      const senderRefEl = document.getElementById("depSenderRef");
+      const senderRef = senderRefEl ? senderRefEl.value.trim() : "";
       const rawAmount = parseFloat(document.getElementById("depAmount").value);
 
       if (isNaN(rawAmount) || rawAmount <= 0) {
-        alert("Please enter a valid deposit amount.");
+        showAppBanner("Please enter a valid deposit amount.", false);
         return;
       }
       if (!selectedReceiptName || !selectedReceiptDataUrl) {
-        alert("Payment screenshot (*) is required!");
+        showAppBanner("Payment screenshot (*) is required!", false);
         return;
       }
 
@@ -2986,15 +3050,18 @@
         ? `$${formatAmtNumber(rawAmount)} USD (${formatAmtNumber(amountEtb)} ETB)`
         : `${formatAmtNumber(amountEtb)} ETB`;
 
+      const fullAccountLabel = senderRef ? `${method} • Ref: ${senderRef}` : method;
       const receiptObj = {
         id: "RCP-" + Date.now(),
-        account: `${method} [${cur}]`,
+        account: `${fullAccountLabel} [${cur}]`,
+        senderRef,
         amount: displayAmt,
         date: new Date().toLocaleString()
       };
 
       const screenshotToSend = selectedReceiptDataUrl;
       openDepositSpinnerAndReceipt(receiptObj);
+      showAppBanner("Deposit submitted (pending admin verification).", true);
 
       try {
         const userId = await ensureUserId();
@@ -3008,17 +3075,18 @@
             fee: 0,
             net_amount: amountEtb,
             payment_method: `${method} (${cur})`,
-            account_details: `${method} (${cur})`,
+            account_details: senderRef ? `${method} [${cur}] • Ref: ${senderRef}` : `${method} (${cur})`,
             screenshot_url: screenshotToSend,
             status: "pending"
           })
         });
         await loadUserDataFromSupabase();
       } catch (err) {
-        alert("Deposit error: " + err.message);
+        showAppBanner("Deposit error: " + err.message, false);
       }
 
       document.getElementById("depAmount").value = "";
+      if (senderRefEl) senderRefEl.value = "";
       clearPresetSelection();
       updateDepositCurrencyUI();
       document.getElementById("depReceiptInput").value = "";
@@ -3092,27 +3160,27 @@
       const rawAmount = parseFloat(document.getElementById("withAmount").value);
 
       if (!userAcc || isNaN(rawAmount) || rawAmount <= 0) {
-        alert("Please enter account and valid amount.");
+        showAppBanner("Please enter account and valid amount.", false);
         return;
       }
 
       const amountEtb = cur === "USD" ? Number((rawAmount * USD_TO_ETB_RATE).toFixed(2)) : rawAmount;
 
       if (amountEtb < 300) {
-        alert("Minimum withdrawal amount is 300 ETB.");
+        showAppBanner("Minimum withdrawal amount is 300 ETB.", false);
         return;
       }
       if (amountEtb > 25000) {
-        alert("Maximum withdrawal amount in a single transaction is 25,000 ETB.");
+        showAppBanner("Maximum withdrawal amount in a single transaction is 25,000 ETB.", false);
         return;
       }
       const todayTotal = getTodayWithdrawnTotal();
       if (todayTotal + amountEtb > 100000) {
-        alert(`Daily withdrawal limit is 100,000 ETB. Remaining today: ${Math.max(0, 100000 - todayTotal).toLocaleString()} ETB.`);
+        showAppBanner(`Daily withdrawal limit is 100,000 ETB. Remaining today: ${Math.max(0, 100000 - todayTotal).toLocaleString()} ETB.`, false);
         return;
       }
       if (amountEtb > Number(currentUserRecord?.balance || 0)) {
-        alert("Insufficient balance!");
+        showAppBanner("Insufficient balance!", false);
         return;
       }
 
@@ -3138,16 +3206,16 @@
         document.getElementById("withAmount").value = "";
         calculateNetPay();
         await loadUserDataFromSupabase();
-        alert("Withdrawal pending • በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.");
+        showAppBanner("Withdrawal pending • በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.", true);
       } catch (err) {
-        alert("Withdrawal error: " + err.message);
+        showAppBanner("Withdrawal error: " + err.message, false);
       }
     }
 
     async function buyPackage(cost, pkgName) {
       if (!currentUser) return;
       if (Number(currentUserRecord?.balance || 0) < cost) {
-        alert("Insufficient balance.");
+        showAppBanner("Insufficient balance.", false);
         return;
       }
 
@@ -3167,9 +3235,9 @@
           })
         });
         await loadUserDataFromSupabase();
-        alert(`${pkgName} investment pending admin approval.`);
+        showAppBanner(`${pkgName} investment pending admin approval.`, true);
       } catch (err) {
-        alert("Investment error: " + err.message);
+        showAppBanner("Investment error: " + err.message, false);
       }
     }
 
@@ -3191,9 +3259,9 @@
           })
         });
         await loadUserDataFromSupabase();
-        alert("Referral bonus request sent to Admin!");
+        showAppBanner("Referral bonus request sent to Admin!", true);
       } catch (err) {
-        alert("Referral error: " + err.message);
+        showAppBanner("Referral error: " + err.message, false);
       }
     }
 
@@ -3281,15 +3349,50 @@
       container.innerHTML = trackedItems.map(formatThreePartTransactionHtml).join("");
     }
 
+    function writeTextToClipboardSyncOrAsync(textToCopy) {
+      const str = String(textToCopy || "");
+      if (!str) return Promise.resolve(false);
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = str;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "0";
+          ta.style.left = "0";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, str.length);
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return Boolean(ok);
+        } catch (_) {
+          return false;
+        }
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+        return navigator.clipboard.writeText(str)
+          .then(() => true)
+          .catch(() => fallbackCopy());
+      }
+      return Promise.resolve(fallbackCopy());
+    }
+
     function copyReplaceSign(btnEl, textToCopy) {
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(textToCopy).catch(() => {});
-      if (btnEl._copyTimer) clearTimeout(btnEl._copyTimer);
-      btnEl.innerText = "copied";
-      btnEl.classList.add("is-copied");
-      btnEl._copyTimer = setTimeout(() => {
-        btnEl.innerText = "⧉";
-        btnEl.classList.remove("is-copied");
-      }, 1400);
+      writeTextToClipboardSyncOrAsync(textToCopy).then((copiedOk) => {
+        if (!btnEl) return;
+        if (btnEl._copyTimer) clearTimeout(btnEl._copyTimer);
+        btnEl.innerText = copiedOk ? "copied" : "copy";
+        btnEl.classList.add("is-copied");
+        btnEl._copyTimer = setTimeout(() => {
+          btnEl.innerText = "⧉";
+          btnEl.classList.remove("is-copied");
+        }, 1400);
+      });
     }
 
     function copyReferralReplaceSign(btnEl) {
@@ -3305,6 +3408,7 @@
     }, 4000);
 
     try {
+      initTelegramMiniAppIfPresent();
       ensureAnnouncementCutoffSet();
       updateNotificationBellVisibility(false);
       runThreeSecondSplashScreen();
