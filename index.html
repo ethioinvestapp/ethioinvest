@@ -1443,12 +1443,12 @@
     <div id="ethio-deposit-box">
       <div id="ethio-wait-view">
         <div class="ethio-spinner"></div>
-        <div style="font-size: 16px; font-weight: 600;">Please wait...</div>
-        <div style="font-size: 12px; color: #94a3b8; margin-top: 6px;">Processing your deposit</div>
+        <div id="ethioWaitTitle" style="font-size: 16px; font-weight: 600;">Please wait...</div>
+        <div id="ethioWaitSub" style="font-size: 12px; color: #94a3b8; margin-top: 6px;">Processing your request</div>
       </div>
 
       <div id="ethio-success-view" style="display: none;">
-        <div style="font-size: 18px; font-weight: 700; color: #facc15;">Deposit pending</div>
+        <div id="ethioReceiptStatusHeading" style="font-size: 18px; font-weight: 700; color: #facc15;">Deposit pending</div>
         <div id="ethio-receipt-details" class="ethio-receipt-card"></div>
         <button type="button" id="ethio-download-btn" class="ethio-btn-download">Download PNG</button>
         <button type="button" id="ethio-close-btn" class="ethio-btn-close">Done</button>
@@ -2321,7 +2321,6 @@
         ensureAnnouncementCutoffSet();
         const users = await sbFetch(`/users?phone=eq.${encodeURIComponent(currentUser)}&select=*`);
         if (!Array.isArray(users) || !users.length) {
-          await handleDeletedUserAutoRegister(currentUser);
           return;
         }
         const u = users[0];
@@ -2352,7 +2351,7 @@
           annList = [DEFAULT_WELCOME_ANNOUNCEMENT, ...annList];
         }
 
-        localActivities = txList.map(row => {
+        const serverItems = txList.map(row => {
           const sec = normalizeTxSection(row.type);
           const status = String(row.status || "pending").toLowerCase();
           const methodStr = String(row.payment_method || "");
@@ -2384,6 +2383,21 @@
             time: new Date(row.created_at).toLocaleString()
           };
         });
+
+        const prevLocal = loadLocalActivities();
+        const pendingLocalOnly = prevLocal.filter(loc => {
+          if (!loc || !loc.id) return false;
+          const isLocalId = String(loc.id).startsWith("local-");
+          if (!isLocalId) return false;
+          const alreadyOnServer = serverItems.some(srv =>
+            normalizeTxSection(srv.section) === normalizeTxSection(loc.section) &&
+            Math.abs(Number(srv.amount || 0) - Number(loc.amount || 0)) < 0.01 &&
+            String(srv.title || "").includes(String(loc.account || ""))
+          );
+          return !alreadyOnServer;
+        });
+
+        localActivities = [...pendingLocalOnly, ...serverItems];
         saveLocalActivities();
 
         const serverBal = Number(u.balance || 0);
@@ -2419,28 +2433,39 @@
       );
     }
 
-    function openDepositSpinnerAndReceipt(receipt) {
-      lastReceipt = receipt;
+    function openTxSpinnerAndReceipt(receipt, kind = "deposit") {
+      lastReceipt = { ...receipt, kind };
+      const isWith = kind === "withdrawal";
       const overlay = document.getElementById("ethio-deposit-overlay");
       const waitView = document.getElementById("ethio-wait-view");
+      const waitSub = document.getElementById("ethioWaitSub");
       const successView = document.getElementById("ethio-success-view");
+      const headingEl = document.getElementById("ethioReceiptStatusHeading");
       const detailsEl = document.getElementById("ethio-receipt-details");
 
       if (!overlay) return;
       overlay.style.display = "flex";
+      if (waitSub) {
+        waitSub.innerText = isWith ? "Processing your withdrawal" : "Processing your deposit";
+      }
       if (waitView) waitView.style.display = "block";
       if (successView) successView.style.display = "none";
 
       setTimeout(() => {
         if (waitView) waitView.style.display = "none";
         if (successView) successView.style.display = "block";
+        if (headingEl) {
+          headingEl.innerText = isWith ? "Withdrawal pending" : "Deposit pending";
+          headingEl.style.color = "#facc15";
+        }
         if (detailsEl) {
           detailsEl.innerHTML = `
             <div><strong>Receipt ID:</strong> ${receipt.id}</div>
             <div><strong>Account:</strong> ${receipt.account}</div>
-            ${receipt.senderRef ? `<div><strong>Sender / Ref:</strong> ${receipt.senderRef}</div>` : ""}
+            ${receipt.senderRef ? `<div><strong>${isWith ? "Receiver" : "Sender / Ref"}:</strong> ${receipt.senderRef}</div>` : ""}
             <div><strong>Amount:</strong> ${receipt.amount}</div>
-            <div><strong>Status:</strong> Deposit pending</div>
+            ${receipt.netPay ? `<div><strong>Net Pay (5% fee):</strong> ${receipt.netPay}</div>` : ""}
+            <div><strong>Status:</strong> <span style="color:#facc15;font-weight:700;">${isWith ? "Withdrawal pending" : "Deposit pending"}</span></div>
             <div><strong>Date:</strong> ${receipt.date}</div>
           `;
         }
@@ -2449,6 +2474,7 @@
 
     function downloadReceiptAsPng(receipt) {
       try {
+        const isWith = receipt.kind === "withdrawal";
         const canvas = document.createElement("canvas");
         canvas.width = 640;
         canvas.height = 400;
@@ -2459,14 +2485,14 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.fillStyle = "#1e293b";
-        ctx.strokeStyle = "#10b981";
+        ctx.strokeStyle = isWith ? "#38bdf8" : "#10b981";
         ctx.lineWidth = 3;
         ctx.fillRect(20, 20, canvas.width - 40, canvas.height - 40);
         ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
 
-        ctx.fillStyle = "#34d399";
+        ctx.fillStyle = isWith ? "#38bdf8" : "#34d399";
         ctx.font = "bold 26px sans-serif";
-        ctx.fillText("ETHIOINVEST - DEPOSIT RECEIPT", 44, 72);
+        ctx.fillText(isWith ? "ETHIOINVEST - WITHDRAWAL RECEIPT" : "ETHIOINVEST - DEPOSIT RECEIPT", 44, 72);
 
         ctx.strokeStyle = "#334155";
         ctx.lineWidth = 1.5;
@@ -2481,7 +2507,7 @@
           ["Full Name", getActiveFullName()],
           ["Account", receipt.account],
           ["Amount", `${receipt.amount}`],
-          ["Status", "Deposit pending"],
+          ["Status", isWith ? "Withdrawal pending" : "Deposit pending"],
           ["Date", receipt.date]
         ];
 
@@ -3059,11 +3085,10 @@
 
     async function ensureUserId() {
       if (currentUserRecord && currentUserRecord.id) return currentUserRecord.id;
-      if (!currentUser) throw new Error("Please login first.");
+      if (!currentUser) return null;
       const users = await sbFetch(`/users?phone=eq.${encodeURIComponent(currentUser)}&select=id`);
       if (!Array.isArray(users) || !users.length) {
-        await handleDeletedUserAutoRegister(currentUser);
-        throw new Error("User account no longer exists.");
+        return null;
       }
       currentUserRecord = { ...(currentUserRecord || {}), id: users[0].id };
       return users[0].id;
@@ -3107,27 +3132,29 @@
       };
 
       const screenshotToSend = selectedReceiptDataUrl;
-      openDepositSpinnerAndReceipt(receiptObj);
-      showAppBanner("Deposit submitted (pending admin verification).", true);
+      openTxSpinnerAndReceipt(receiptObj, "deposit");
+      showAppBanner("Deposit pending • Deposit submitted for admin approval.", true);
 
       try {
         const userId = await ensureUserId();
-        await sbFetch("/transactions", {
-          method: "POST",
-          headers: { "Prefer": "return=representation" },
-          body: JSON.stringify({
-            user_id: userId,
-            type: "deposit",
-            amount: amountEtb,
-            fee: 0,
-            net_amount: amountEtb,
-            payment_method: `${method} (${cur})`,
-            account_details: senderRef ? `${method} [${cur}] • Ref: ${senderRef}` : `${method} (${cur})`,
-            screenshot_url: screenshotToSend,
-            status: "pending"
-          })
-        });
-        await loadUserDataFromSupabase();
+        if (userId) {
+          await sbFetch("/transactions", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({
+              user_id: userId,
+              type: "deposit",
+              amount: amountEtb,
+              fee: 0,
+              net_amount: amountEtb,
+              payment_method: `${method} (${cur})`,
+              account_details: senderRef ? `${method} [${cur}] • Ref: ${senderRef}` : `${method} (${cur})`,
+              screenshot_url: screenshotToSend,
+              status: "pending"
+            })
+          });
+          await loadUserDataFromSupabase();
+        }
       } catch (err) {
         showAppBanner("Deposit error: " + err.message, false);
       }
@@ -3200,7 +3227,6 @@
     }
 
     async function submitWithdrawal() {
-      if (!currentUser) return;
       const curEl = document.getElementById("withCurrency");
       const methodEl = document.getElementById("withMethod");
       const accEl = document.getElementById("withUserAccount");
@@ -3237,37 +3263,80 @@
         showAppBanner(`Daily withdrawal limit is 100,000 ETB. Remaining today: ${Math.max(0, 100000 - todayTotal).toLocaleString()} ETB.`, false);
         return;
       }
-      if (amountEtb > Number(currentUserRecord?.balance || 0)) {
-        showAppBanner("Insufficient balance!", false);
-        return;
-      }
 
       const feeEtb = Number((amountEtb * 0.05).toFixed(2));
       const netAmountEtb = Number((amountEtb - feeEtb).toFixed(2));
+      const displayAmt = cur === "USD"
+        ? `$${formatAmtNumber(rawAmount)} USD (${formatAmtNumber(amountEtb)} ETB)`
+        : `${formatAmtNumber(amountEtb)} ETB`;
+      const displayNet = cur === "USD"
+        ? `$${formatAmtNumber(rawAmount - rawAmount * 0.05)} USD (${formatAmtNumber(netAmountEtb)} ETB)`
+        : `${formatAmtNumber(netAmountEtb)} ETB`;
+
+      const nowStr = new Date().toLocaleString();
+      const receiptObj = {
+        id: "WDR-" + Date.now(),
+        account: `${method} (${userAcc}) [${cur}]`,
+        senderRef: userAcc,
+        amount: displayAmt,
+        netPay: displayNet,
+        date: nowStr
+      };
+
+      const usdApprox = cur === "USD" ? ` • $${formatAmtNumber(rawAmount)} USD` : "";
+      const localPendingTx = {
+        id: "local-" + Date.now(),
+        section: "withdrawal",
+        title: `Withdrawal ${formatAmtNumber(amountEtb)} ETB${usdApprox} (${method} (${cur}))`,
+        amount: amountEtb,
+        account: `${method} (${cur})`,
+        type: "pending",
+        status: "pending",
+        created_at: new Date().toISOString(),
+        time: nowStr
+      };
+
+      loadLocalActivities();
+      localActivities = [localPendingTx, ...localActivities];
+      saveLocalActivities();
+      if (currentUserRecord) {
+        currentUserRecord.history = localActivities;
+      }
+      renderAllSectionActivities();
+      renderHistory();
+      renderLiveFlowTicker();
+
+      openTxSpinnerAndReceipt(receiptObj, "withdrawal");
+      showAppBanner("Withdrawal pending • በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.", true);
+      amtEl.value = "";
+      calculateNetPay();
 
       try {
         const userId = await ensureUserId();
-        await sbFetch("/transactions", {
-          method: "POST",
-          headers: { "Prefer": "return=representation" },
-          body: JSON.stringify({
-            user_id: userId,
-            type: "withdrawal",
-            amount: amountEtb,
-            fee: feeEtb,
-            net_amount: netAmountEtb,
-            payment_method: `${method} (${cur})`,
-            account_details: `${userAcc} [${cur}]`,
-            status: "pending"
-          })
-        });
-        amtEl.value = "";
-        calculateNetPay();
-        await loadUserDataFromSupabase();
-        showAppBanner("Withdrawal pending • በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.", true);
-      } catch (err) {
-        showAppBanner("Withdrawal error: " + err.message, false);
-      }
+        if (userId) {
+          const createdRows = await sbFetch("/transactions", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({
+              user_id: userId,
+              type: "withdrawal",
+              amount: amountEtb,
+              fee: feeEtb,
+              net_amount: netAmountEtb,
+              payment_method: `${method} (${cur})`,
+              account_details: `${userAcc} [${cur}]`,
+              status: "pending"
+            })
+          });
+          if (Array.isArray(createdRows) && createdRows.length && createdRows[0].id) {
+            localActivities = localActivities.map(it =>
+              it.id === localPendingTx.id ? { ...it, id: createdRows[0].id } : it
+            );
+            saveLocalActivities();
+          }
+          await loadUserDataFromSupabase();
+        }
+      } catch (_) {}
     }
 
     async function buyPackage(cost, pkgName) {
@@ -3279,20 +3348,22 @@
 
       try {
         const userId = await ensureUserId();
-        await sbFetch("/transactions", {
-          method: "POST",
-          headers: { "Prefer": "return=representation" },
-          body: JSON.stringify({
-            user_id: userId,
-            type: "investment",
-            amount: cost,
-            fee: 0,
-            net_amount: cost,
-            package_name: pkgName,
-            status: "pending"
-          })
-        });
-        await loadUserDataFromSupabase();
+        if (userId) {
+          await sbFetch("/transactions", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({
+              user_id: userId,
+              type: "investment",
+              amount: cost,
+              fee: 0,
+              net_amount: cost,
+              package_name: pkgName,
+              status: "pending"
+            })
+          });
+          await loadUserDataFromSupabase();
+        }
         showAppBanner(`${pkgName} investment pending admin approval.`, true);
       } catch (err) {
         showAppBanner("Investment error: " + err.message, false);
@@ -3303,20 +3374,22 @@
       if (!currentUser) return;
       try {
         const userId = await ensureUserId();
-        await sbFetch("/transactions", {
-          method: "POST",
-          headers: { "Prefer": "return=representation" },
-          body: JSON.stringify({
-            user_id: userId,
-            type: "referral_bonus",
-            amount: 100,
-            fee: 0,
-            net_amount: 100,
-            account_details: `Referral Bonus +100 ETB (${buildReferralLink(currentUser)})`,
-            status: "pending"
-          })
-        });
-        await loadUserDataFromSupabase();
+        if (userId) {
+          await sbFetch("/transactions", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({
+              user_id: userId,
+              type: "referral_bonus",
+              amount: 100,
+              fee: 0,
+              net_amount: 100,
+              account_details: `Referral Bonus +100 ETB (${buildReferralLink(currentUser)})`,
+              status: "pending"
+            })
+          });
+          await loadUserDataFromSupabase();
+        }
         showAppBanner("Referral bonus request sent to Admin!", true);
       } catch (err) {
         showAppBanner("Referral error: " + err.message, false);
