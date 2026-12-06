@@ -7,9 +7,21 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0284c7" />
   <script>
+    function hideSplashEmergency() {
+      try {
+        var sp = document.getElementById("app-launch-splash");
+        if (sp) {
+          sp.classList.add("hidden");
+          sp.style.display = "none";
+        }
+      } catch (_) {}
+    }
+    window.addEventListener("error", hideSplashEmergency);
+    window.addEventListener("unhandledrejection", hideSplashEmergency);
+    setTimeout(hideSplashEmergency, 2200);
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
       });
     }
   </script>
@@ -208,7 +220,7 @@
       height: 100%;
       background: linear-gradient(90deg, #0284c7, #38bdf8, #4ade80);
       border-radius: 999px;
-      transition: width 2s linear;
+      transition: width 1.6s linear;
     }
     .splash-status {
       font-size: 0.8rem;
@@ -364,6 +376,39 @@
       box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
     }
 
+    .with-balance-alert-box {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      font-size: 0.74rem;
+      font-weight: 800;
+      line-height: 1.38;
+      text-align: center;
+    }
+    .with-balance-alert-box.show {
+      display: block;
+    }
+
+    .clear-history-btn {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .clear-history-btn:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+
     .app-action-banner {
       display: none;
       margin-bottom: 10px;
@@ -412,12 +457,6 @@
       border-radius: 7px;
       padding: 5px 8px;
       margin-bottom: 5px;
-    }
-    .intl-remit-guide {
-      margin-top: 6px;
-      color: #86efac;
-      font-size: 0.71rem;
-      font-weight: 700;
     }
 
     #confettiCanvas {
@@ -1131,9 +1170,6 @@
               <div><strong>Abyssinia SWIFT:</strong> <span>ABYSETAA</span></div>
               <button type="button" class="copy-sign-btn" onclick="copyReplaceSign(this, 'ABYSETAA')" title="Copy Abyssinia SWIFT">⧉</button>
             </div>
-            <div class="intl-remit-guide" id="intlRemitGuideText">
-              በ WorldRemit / Remitly ወደ Bawoke Desta Darcha (CBE: 1000298833585 / SWIFT: CBETETAA ወይም Abyssinia: 166455979 / SWIFT: ABYSETAA) ልከው ደረሰኙን (screenshot) ከታች ይጫኑ። • Send via WorldRemit/Remitly to Bawoke Desta Darcha, then upload the receipt screenshot below.
-            </div>
           </div>
 
           <div class="form-group">
@@ -1232,7 +1268,7 @@
           </div>
           <div class="form-group">
             <label id="withAmountLabel">Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000 <span class="req-star">*</span></label>
-            <input type="number" id="withAmount" oninput="calculateNetPay(); clearFieldError('withAmount', 'errWithAmount');" placeholder="1000" min="1" />
+            <input type="number" id="withAmount" oninput="calculateNetPay(); clearFieldError('withAmount', 'errWithAmount'); hideWithdrawalBalanceNotice();" placeholder="1000" min="1" />
             <div class="usd-equiv-hint" id="withCurrencyHint"></div>
             <div id="errWithAmount" class="field-req-error">This is required. Please fill it.</div>
           </div>
@@ -1248,6 +1284,7 @@
             <div class="net-pay-row"><span>Net Pay =</span><span id="calcNetPay">0.00 ETB</span></div>
           </div>
           <button type="button" class="btn-primary" onclick="submitWithdrawal()">Submit</button>
+          <div id="withBalanceNotice" class="with-balance-alert-box" role="alert"></div>
           <div id="withdrawalSectionActivity" class="section-activity-footer"></div>
           <button type="button" class="back-to-tiles-btn" onclick="closeAllInnerPanels('bnav-home')">Back</button>
         </div>
@@ -1291,6 +1328,7 @@
         <div id="panel-history" class="inner-panel">
           <h3>History</h3>
           <div id="historyList"></div>
+          <button type="button" class="clear-history-btn" onclick="clearAllHistory()">Clear History</button>
           <button type="button" class="back-to-tiles-btn" onclick="closeAllInnerPanels('bnav-home')">Back</button>
         </div>
       </div>
@@ -1312,6 +1350,8 @@
             <button type="button" class="btn-primary" onclick="toggleInnerPanel('deposit', 'bnav-deposit')">💳 Deposit</button>
             <button type="button" class="btn-secondary" onclick="toggleInnerPanel('withdrawal', 'bnav-withdraw')">💸 Withdrawal</button>
           </div>
+
+          <div id="referralSectionActivity" class="section-activity-footer"></div>
 
           <button type="button" class="back-to-tiles-btn" onclick="closeAllInnerPanels('bnav-home')">Back</button>
         </div>
@@ -1448,7 +1488,7 @@
     const SESSION_STORAGE_KEY = "ethioinvest_active_session_v1";
     const NEW_USER_ANN_CUTOFF_KEY = "ethioinvest_new_user_ann_cutoff_v1";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
-    let usdToEtbRate = 164.1153;
+    const USD_TO_ETB_RATE = 164.1153;
     const REQUIRED_MSG = "This is required. Please fill it.";
     const WITHDRAWAL_48H_NOTE_HTML = `<div style="margin-top:4px;color:#4ade80;font-weight:800;font-size:0.71rem;">በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.</div>`;
     const DEFAULT_WELCOME_ANNOUNCEMENT = {
@@ -1479,28 +1519,18 @@
     let actionBannerTimer = null;
 
     function formatRateDisplay(rate) {
-      const num = Number(rate || 164.1153);
+      const num = Number(rate || USD_TO_ETB_RATE);
       return Number.isInteger(num) ? String(num) : num.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
     }
 
-    async function fetchLiveUsdToEtbRate() {
-      const endpoints = [
-        "https://open.er-api.com/v6/latest/USD",
-        "https://api.frankfurter.app/latest?from=USD&to=ETB"
-      ];
-      for (const url of endpoints) {
-        try {
-          const res = await fetch(url, { cache: "no-store" });
-          if (!res.ok) continue;
-          const json = await res.json();
-          const fetched = json && json.rates && Number(json.rates.ETB);
-          if (fetched && !isNaN(fetched) && fetched > 50 && fetched < 1000) {
-            usdToEtbRate = fetched;
-            return usdToEtbRate;
-          }
-        } catch (_) {}
+    function setFieldErrorText(inputId, errId, message) {
+      const inp = document.getElementById(inputId);
+      const err = document.getElementById(errId);
+      if (inp) inp.classList.add("input-req-invalid");
+      if (err) {
+        err.innerText = message;
+        err.classList.add("show");
       }
-      return usdToEtbRate;
     }
 
     function setFieldError(inputId, errId, show) {
@@ -1515,6 +1545,77 @@
 
     function clearFieldError(inputId, errId) {
       setFieldError(inputId, errId, false);
+    }
+
+    function showWithdrawalBalanceNotice(message) {
+      const box = document.getElementById("withBalanceNotice");
+      if (!box) return;
+      box.innerText = message;
+      box.classList.add("show");
+    }
+
+    function hideWithdrawalBalanceNotice() {
+      const box = document.getElementById("withBalanceNotice");
+      if (!box) return;
+      box.innerText = "";
+      box.classList.remove("show");
+    }
+
+    function getClearedHistoryIdsKey() {
+      return "ethioinvest_cleared_tx_ids_" + (currentUser || "guest");
+    }
+
+    function getClearedHistoryIds() {
+      try {
+        const raw = localStorage.getItem(getClearedHistoryIdsKey());
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(String) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function addClearedHistoryIds(ids) {
+      const existing = new Set(getClearedHistoryIds());
+      (ids || []).forEach(id => {
+        if (id !== undefined && id !== null) existing.add(String(id));
+      });
+      try {
+        localStorage.setItem(getClearedHistoryIdsKey(), JSON.stringify(Array.from(existing)));
+      } catch (_) {}
+    }
+
+    function clearSectionHistory(sectionKey) {
+      const targetSec = normalizeTxSection(sectionKey);
+      loadLocalActivities();
+      const matchingIds = localActivities
+        .filter(it => normalizeTxSection(it.section) === targetSec)
+        .map(it => it.id);
+      addClearedHistoryIds(matchingIds);
+      localActivities = localActivities.filter(it => normalizeTxSection(it.section) !== targetSec);
+      saveLocalActivities();
+      if (currentUserRecord) {
+        currentUserRecord.history = localActivities;
+      }
+      renderAllSectionActivities();
+      renderHistory();
+      renderLiveFlowTicker();
+      showAppBanner(`${targetSec.charAt(0).toUpperCase() + targetSec.slice(1)} history cleared.`, true);
+    }
+
+    function clearAllHistory() {
+      loadLocalActivities();
+      const allIds = localActivities.map(it => it.id);
+      addClearedHistoryIds(allIds);
+      localActivities = [];
+      saveLocalActivities();
+      if (currentUserRecord) {
+        currentUserRecord.history = [];
+      }
+      renderAllSectionActivities();
+      renderHistory();
+      renderLiveFlowTicker();
+      showAppBanner("All history cleared.", true);
     }
 
     function initTelegramMiniAppIfPresent() {
@@ -1554,7 +1655,7 @@
       const hintEl = document.getElementById("depCurrencyHint");
       const methodEl = document.getElementById("depMethod");
       const val = parseFloat(inputEl && inputEl.value);
-      const rateStr = formatRateDisplay(usdToEtbRate);
+      const rateStr = formatRateDisplay(USD_TO_ETB_RATE);
 
       if (cur === "USD") {
         if (labelEl) labelEl.innerHTML = 'Select Amount or Enter Custom Amount (USD $) <span class="req-star">*</span>';
@@ -1564,7 +1665,7 @@
         }
         if (hintEl) {
           hintEl.innerText = !isNaN(val) && val > 0
-            ? `≈ ${(val * usdToEtbRate).toFixed(2)} ETB (Rate: 1 USD = ${rateStr} ETB)`
+            ? `≈ ${(val * USD_TO_ETB_RATE).toFixed(2)} ETB (Rate: 1 USD = ${rateStr} ETB)`
             : `USD option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       } else {
@@ -1572,7 +1673,7 @@
         if (inputEl) inputEl.placeholder = "Enter amount (ETB)";
         if (hintEl) {
           hintEl.innerText = !isNaN(val) && val > 0
-            ? `≈ $${(val / usdToEtbRate).toFixed(2)} USD (Rate: 1 USD = ${rateStr} ETB)`
+            ? `≈ $${(val / USD_TO_ETB_RATE).toFixed(2)} USD (Rate: 1 USD = ${rateStr} ETB)`
             : `ETB option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       }
@@ -1966,7 +2067,10 @@
 
     function hideSplashSafely() {
       const splash = document.getElementById("app-launch-splash");
-      if (splash) splash.classList.add("hidden");
+      if (splash) {
+        splash.classList.add("hidden");
+        splash.style.display = "none";
+      }
     }
 
     function runThreeSecondSplashScreen() {
@@ -1975,7 +2079,7 @@
       const status = document.getElementById("splashStatusText");
       if (!splash) return;
 
-      setTimeout(hideSplashSafely, 2200);
+      setTimeout(hideSplashSafely, 1600);
 
       try {
         requestAnimationFrame(() => {
@@ -1983,8 +2087,8 @@
         });
         setTimeout(() => {
           if (status) status.innerText = "Starting EthioInvest...";
-        }, 800);
-        setTimeout(hideSplashSafely, 1600);
+        }, 500);
+        setTimeout(hideSplashSafely, 1200);
       } catch (_) {
         hideSplashSafely();
       }
@@ -2252,10 +2356,11 @@
     }
 
     function loadLocalActivities() {
+      const clearedSet = new Set(getClearedHistoryIds());
       try {
         const raw = localStorage.getItem(getActivityStorageKey());
         const parsed = raw ? JSON.parse(raw) : [];
-        localActivities = Array.isArray(parsed) ? parsed : [];
+        localActivities = (Array.isArray(parsed) ? parsed : []).filter(it => !clearedSet.has(String(it && it.id)));
       } catch (_) {
         localActivities = [];
       }
@@ -2345,38 +2450,41 @@
           annList = [DEFAULT_WELCOME_ANNOUNCEMENT, ...annList];
         }
 
-        const serverItems = txList.map(row => {
-          const sec = normalizeTxSection(row.type);
-          const status = String(row.status || "pending").toLowerCase();
-          const methodStr = String(row.payment_method || "");
-          const isUsdRow = methodStr.includes("(USD)") || String(row.account_details || "").includes("[USD]");
-          const usdApprox = isUsdRow && Number(row.amount || 0) > 0
-            ? ` • $${(Number(row.amount || 0) / usdToEtbRate).toFixed(2)} USD`
-            : "";
+        const clearedSet = new Set(getClearedHistoryIds());
+        const serverItems = txList
+          .filter(row => !clearedSet.has(String(row && row.id)))
+          .map(row => {
+            const sec = normalizeTxSection(row.type);
+            const status = String(row.status || "pending").toLowerCase();
+            const methodStr = String(row.payment_method || "");
+            const isUsdRow = methodStr.includes("(USD)") || String(row.account_details || "").includes("[USD]");
+            const usdApprox = isUsdRow && Number(row.amount || 0) > 0
+              ? ` • $${(Number(row.amount || 0) / USD_TO_ETB_RATE).toFixed(2)} USD`
+              : "";
 
-          let title = "";
-          if (sec === "deposit") {
-            title = `Deposit ${formatAmtNumber(row.amount)} ETB${usdApprox} (${row.payment_method || "Bank"})`;
-          } else if (sec === "withdrawal") {
-            title = `Withdrawal ${formatAmtNumber(row.amount)} ETB${usdApprox} (${row.payment_method || "Bank"})`;
-          } else if (sec === "investment") {
-            title = `Investment ${formatAmtNumber(row.amount)} ETB (${row.package_name || "Package"})`;
-          } else {
-            title = row.account_details
-              ? `${row.account_details} (+${formatAmtNumber(row.amount)})`
-              : `Referral Bonus +${formatAmtNumber(row.amount)}`;
-          }
-          return {
-            id: row.id,
-            section: sec,
-            title,
-            amount: Number(row.amount || 0),
-            type: status === "approved" ? (sec === "deposit" || sec === "referral_bonus" ? "plus" : "minus") : status,
-            status,
-            created_at: row.created_at,
-            time: new Date(row.created_at).toLocaleString()
-          };
-        });
+            let title = "";
+            if (sec === "deposit") {
+              title = `Deposit ${formatAmtNumber(row.amount)} ETB${usdApprox} (${row.payment_method || "Bank"})`;
+            } else if (sec === "withdrawal") {
+              title = `Withdrawal ${formatAmtNumber(row.amount)} ETB${usdApprox} (${row.payment_method || "Bank"})`;
+            } else if (sec === "investment") {
+              title = `Investment ${formatAmtNumber(row.amount)} ETB (${row.package_name || "Package"})`;
+            } else {
+              title = row.account_details
+                ? `${row.account_details} (+${formatAmtNumber(row.amount)})`
+                : `Referral Bonus +${formatAmtNumber(row.amount)}`;
+            }
+            return {
+              id: row.id,
+              section: sec,
+              title,
+              amount: Number(row.amount || 0),
+              type: status === "approved" ? (sec === "deposit" || sec === "referral_bonus" ? "plus" : "minus") : status,
+              status,
+              created_at: row.created_at,
+              time: new Date(row.created_at).toLocaleString()
+            };
+          });
 
         const prevLocal = loadLocalActivities();
         const pendingLocalOnly = prevLocal.filter(loc => {
@@ -2666,16 +2774,12 @@
       document.getElementById("authMessage").style.display = "none";
     }
 
-    async function refreshBalanceCard() {
+    function refreshBalanceCard() {
       const btn = document.getElementById("refreshBalanceBtn");
       if (btn) btn.classList.add("spinning");
-      await fetchLiveUsdToEtbRate();
-      updateDepositCurrencyUI();
-      calculateNetPay();
       if (currentUser) {
-        await loadUserDataFromSupabase();
+        loadUserDataFromSupabase();
       }
-      showAppBanner(`Updated • Rate: 1 USD = ${formatRateDisplay(usdToEtbRate)} ETB`, true);
       setTimeout(() => {
         if (btn) btn.classList.remove("spinning");
       }, 450);
@@ -3006,7 +3110,10 @@
       if (panelName === "notifications") markAllAnnouncementsSeen();
       if (panelName === "dailytask") refreshDailyTaskButtonsUI();
       if (panelName === "deposit") updateDepositCurrencyUI();
-      if (panelName === "withdrawal") calculateNetPay();
+      if (panelName === "withdrawal") {
+        hideWithdrawalBalanceNotice();
+        calculateNetPay();
+      }
       renderAllSectionActivities();
 
       document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
@@ -3116,7 +3223,13 @@
         return;
       }
 
-      const amountEtb = cur === "USD" ? Number((rawAmount * usdToEtbRate).toFixed(2)) : rawAmount;
+      const amountEtb = cur === "USD" ? Number((rawAmount * USD_TO_ETB_RATE).toFixed(2)) : rawAmount;
+      if (amountEtb < 500) {
+        setFieldErrorText("depAmount", "errDepAmount", "Minimum deposit is 500 Birr, so a lower amount is not allowed. Please enter at least 500 Birr.");
+        return;
+      }
+      clearFieldError("depAmount", "errDepAmount");
+
       const displayAmt = cur === "USD"
         ? `$${formatAmtNumber(rawAmount)} USD (${formatAmtNumber(amountEtb)} ETB)`
         : `${formatAmtNumber(amountEtb)} ETB`;
@@ -3174,20 +3287,20 @@
       const raw = parseFloat(document.getElementById("withAmount").value);
       const labelEl = document.getElementById("withAmountLabel");
       const hintEl = document.getElementById("withCurrencyHint");
-      const rateStr = formatRateDisplay(usdToEtbRate);
+      const rateStr = formatRateDisplay(USD_TO_ETB_RATE);
 
       if (cur === "USD") {
         if (labelEl) labelEl.innerHTML = 'Amount (USD $) — Min 300 • Max 25,000 • Daily 100,000 ETB eq. <span class="req-star">*</span>';
         if (hintEl) {
           hintEl.innerText = !isNaN(raw) && raw > 0
-            ? `≈ ${(raw * usdToEtbRate).toFixed(2)} ETB (Rate: 1 USD = ${rateStr} ETB)`
+            ? `≈ ${(raw * USD_TO_ETB_RATE).toFixed(2)} ETB (Rate: 1 USD = ${rateStr} ETB)`
             : `USD option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       } else {
         if (labelEl) labelEl.innerHTML = 'Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000 <span class="req-star">*</span>';
         if (hintEl) {
           hintEl.innerText = !isNaN(raw) && raw > 0
-            ? `≈ $${(raw / usdToEtbRate).toFixed(2)} USD (Rate: 1 USD = ${rateStr} ETB)`
+            ? `≈ $${(raw / USD_TO_ETB_RATE).toFixed(2)} USD (Rate: 1 USD = ${rateStr} ETB)`
             : `ETB option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       }
@@ -3200,8 +3313,8 @@
       const fee = raw * 0.05;
       const net = raw - fee;
       if (cur === "USD") {
-        document.getElementById("calcFee").innerText = `-$${fee.toFixed(2)} USD (-${(fee * usdToEtbRate).toFixed(2)} ETB)`;
-        document.getElementById("calcNetPay").innerText = `$${net.toFixed(2)} USD (${(net * usdToEtbRate).toFixed(2)} ETB)`;
+        document.getElementById("calcFee").innerText = `-$${fee.toFixed(2)} USD (-${(fee * USD_TO_ETB_RATE).toFixed(2)} ETB)`;
+        document.getElementById("calcNetPay").innerText = `$${net.toFixed(2)} USD (${(net * USD_TO_ETB_RATE).toFixed(2)} ETB)`;
       } else {
         document.getElementById("calcFee").innerText = "-" + fee.toFixed(2) + " ETB";
         document.getElementById("calcNetPay").innerText = net.toFixed(2) + " ETB";
@@ -3237,6 +3350,8 @@
       const userAcc = accEl ? accEl.value.trim() : "";
       const rawAmount = parseFloat(amtEl ? amtEl.value : "");
 
+      hideWithdrawalBalanceNotice();
+
       let hasMissing = false;
       if (!cur) { setFieldError("withCurrency", "errWithCurrency", true); hasMissing = true; } else { clearFieldError("withCurrency", "errWithCurrency"); }
       if (!method) { setFieldError("withMethod", "errWithMethod", true); hasMissing = true; } else { clearFieldError("withMethod", "errWithMethod"); }
@@ -3248,19 +3363,27 @@
         return;
       }
 
-      const amountEtb = cur === "USD" ? Number((rawAmount * usdToEtbRate).toFixed(2)) : rawAmount;
+      const amountEtb = cur === "USD" ? Number((rawAmount * USD_TO_ETB_RATE).toFixed(2)) : rawAmount;
 
       if (amountEtb < 300) {
-        showAppBanner("Minimum withdrawal is 300 Birr, so a lower amount is not allowed. Please enter at least 300 Birr.", false);
+        setFieldErrorText("withAmount", "errWithAmount", "Minimum withdrawal is 300 Birr, so a lower amount is not allowed. Please enter at least 300 Birr.");
         return;
       }
       if (amountEtb > 25000) {
-        showAppBanner("The maximum withdrawal in a single transaction is 25,000 Birr, so amounts above 25,000 Birr are not allowed.", false);
+        setFieldErrorText("withAmount", "errWithAmount", "The maximum withdrawal in a single transaction is 25,000 Birr, so amounts above 25,000 Birr are not allowed.");
         return;
       }
       const todayTotal = getTodayWithdrawnTotal();
       if (todayTotal + amountEtb > 100000) {
-        showAppBanner("The maximum withdrawal within 24 hours is 100,000 Birr. You have reached your daily limit and cannot make another withdrawal right now.", false);
+        setFieldErrorText("withAmount", "errWithAmount", "The maximum withdrawal within 24 hours is 100,000 Birr. You have reached your daily limit and cannot make another withdrawal right now.");
+        return;
+      }
+
+      clearFieldError("withAmount", "errWithAmount");
+
+      const availableBalance = Number((currentUserRecord && currentUserRecord.balance) || 0);
+      if (amountEtb > availableBalance) {
+        showWithdrawalBalanceNotice("You do not have sufficient balance to complete this withdrawal. Please enter an amount within your available balance.");
         return;
       }
 
@@ -3448,21 +3571,23 @@
     function renderAllSectionActivities() {
       loadLocalActivities();
       const map = {
-        depositSectionActivity: { sec: "deposit", label: "Deposit Activity" },
-        withdrawalSectionActivity: { sec: "withdrawal", label: "Withdrawal Activity" },
-        packageSectionActivity: { sec: "investment", label: "Investment Activity" }
+        depositSectionActivity: { sec: "deposit", label: "Deposit Activity", btnText: "Clear History" },
+        withdrawalSectionActivity: { sec: "withdrawal", label: "Withdrawal Activity", btnText: "Clear History" },
+        packageSectionActivity: { sec: "investment", label: "Investment Activity", btnText: "Clear History" },
+        referralSectionActivity: { sec: "referral_bonus", label: "Referral Activity", btnText: "Clear History" }
       };
 
       Object.keys(map).forEach(elId => {
         const el = document.getElementById(elId);
         if (!el) return;
-        const { sec, label } = map[elId];
+        const { sec, label, btnText } = map[elId];
         const items = localActivities.filter(a => normalizeTxSection(a.section) === sec);
         el.innerHTML = `
           <div class="section-activity-footer-title">${label} (${items.length})</div>
           ${items.length
             ? items.map(formatThreePartTransactionHtml).join("")
             : `<p style="font-size: 0.72rem; color: var(--text-muted); text-align: center;">No transactions yet.</p>`}
+          <button type="button" class="clear-history-btn" onclick="clearSectionHistory('${sec}')">${btnText}</button>
         `;
       });
     }
@@ -3551,10 +3676,6 @@
       renderLiveFlowTicker();
       syncNotificationsUI();
       renderAllSectionActivities();
-      fetchLiveUsdToEtbRate().then(() => {
-        updateDepositCurrencyUI();
-        calculateNetPay();
-      });
       if (restoreSessionState()) {
         loadUserDataFromSupabase();
       }
