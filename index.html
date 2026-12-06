@@ -1448,7 +1448,7 @@
     const SESSION_STORAGE_KEY = "ethioinvest_active_session_v1";
     const NEW_USER_ANN_CUTOFF_KEY = "ethioinvest_new_user_ann_cutoff_v1";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
-    const USD_TO_ETB_RATE = 163.44;
+    let usdToEtbRate = 164.1153;
     const REQUIRED_MSG = "This is required. Please fill it.";
     const WITHDRAWAL_48H_NOTE_HTML = `<div style="margin-top:4px;color:#4ade80;font-weight:800;font-size:0.71rem;">በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.</div>`;
     const DEFAULT_WELCOME_ANNOUNCEMENT = {
@@ -1477,6 +1477,31 @@
     let isClaimingDailyTask = false;
     let taskCelebrationTimer = null;
     let actionBannerTimer = null;
+
+    function formatRateDisplay(rate) {
+      const num = Number(rate || 164.1153);
+      return Number.isInteger(num) ? String(num) : num.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+    }
+
+    async function fetchLiveUsdToEtbRate() {
+      const endpoints = [
+        "https://open.er-api.com/v6/latest/USD",
+        "https://api.frankfurter.app/latest?from=USD&to=ETB"
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const fetched = json && json.rates && Number(json.rates.ETB);
+          if (fetched && !isNaN(fetched) && fetched > 50 && fetched < 1000) {
+            usdToEtbRate = fetched;
+            return usdToEtbRate;
+          }
+        } catch (_) {}
+      }
+      return usdToEtbRate;
+    }
 
     function setFieldError(inputId, errId, show) {
       const inp = document.getElementById(inputId);
@@ -1529,6 +1554,7 @@
       const hintEl = document.getElementById("depCurrencyHint");
       const methodEl = document.getElementById("depMethod");
       const val = parseFloat(inputEl && inputEl.value);
+      const rateStr = formatRateDisplay(usdToEtbRate);
 
       if (cur === "USD") {
         if (labelEl) labelEl.innerHTML = 'Select Amount or Enter Custom Amount (USD $) <span class="req-star">*</span>';
@@ -1538,16 +1564,16 @@
         }
         if (hintEl) {
           hintEl.innerText = !isNaN(val) && val > 0
-            ? `≈ ${(val * USD_TO_ETB_RATE).toFixed(2)} ETB (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
-            : `USD option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
+            ? `≈ ${(val * usdToEtbRate).toFixed(2)} ETB (Rate: 1 USD = ${rateStr} ETB)`
+            : `USD option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       } else {
         if (labelEl) labelEl.innerHTML = 'Select Amount or Enter Custom Amount (ETB) <span class="req-star">*</span>';
         if (inputEl) inputEl.placeholder = "Enter amount (ETB)";
         if (hintEl) {
           hintEl.innerText = !isNaN(val) && val > 0
-            ? `≈ $${(val / USD_TO_ETB_RATE).toFixed(2)} USD (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
-            : `ETB option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
+            ? `≈ $${(val / usdToEtbRate).toFixed(2)} USD (Rate: 1 USD = ${rateStr} ETB)`
+            : `ETB option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       }
     }
@@ -2242,23 +2268,6 @@
       } catch (_) {}
     }
 
-    async function handleDeletedUserAutoRegister(deletedPhone) {
-      const phoneToRestore = deletedPhone || currentUser || "";
-      if (phoneToRestore) {
-        localStorage.removeItem("ethio_name_" + phoneToRestore);
-        localStorage.removeItem("ethio_email_" + phoneToRestore);
-        localStorage.removeItem(getBonusClaimStorageKey(phoneToRestore));
-        localStorage.removeItem("ethioinvest_activities_" + phoneToRestore);
-      }
-      logoutUser();
-      switchAuthMode("register");
-      const regPhoneEl = document.getElementById("regUser");
-      if (regPhoneEl && phoneToRestore) {
-        regPhoneEl.value = phoneToRestore;
-      }
-      showAuthMsg("Your account was removed by Admin. Please register again with your phone number.", true);
-    }
-
     async function creditReferrerInviterIfAny(inviterPhoneOrRef, invitedUserPhone) {
       if (!inviterPhoneOrRef || inviterPhoneOrRef === invitedUserPhone) return;
       const rewardKey = `ethioinvest_inviter_100_rewarded_${inviterPhoneOrRef}_${invitedUserPhone}`;
@@ -2342,7 +2351,7 @@
           const methodStr = String(row.payment_method || "");
           const isUsdRow = methodStr.includes("(USD)") || String(row.account_details || "").includes("[USD]");
           const usdApprox = isUsdRow && Number(row.amount || 0) > 0
-            ? ` • $${(Number(row.amount || 0) / USD_TO_ETB_RATE).toFixed(2)} USD`
+            ? ` • $${(Number(row.amount || 0) / usdToEtbRate).toFixed(2)} USD`
             : "";
 
           let title = "";
@@ -2657,12 +2666,16 @@
       document.getElementById("authMessage").style.display = "none";
     }
 
-    function refreshBalanceCard() {
+    async function refreshBalanceCard() {
       const btn = document.getElementById("refreshBalanceBtn");
       if (btn) btn.classList.add("spinning");
+      await fetchLiveUsdToEtbRate();
+      updateDepositCurrencyUI();
+      calculateNetPay();
       if (currentUser) {
-        loadUserDataFromSupabase();
+        await loadUserDataFromSupabase();
       }
+      showAppBanner(`Updated • Rate: 1 USD = ${formatRateDisplay(usdToEtbRate)} ETB`, true);
       setTimeout(() => {
         if (btn) btn.classList.remove("spinning");
       }, 450);
@@ -3103,7 +3116,7 @@
         return;
       }
 
-      const amountEtb = cur === "USD" ? Number((rawAmount * USD_TO_ETB_RATE).toFixed(2)) : rawAmount;
+      const amountEtb = cur === "USD" ? Number((rawAmount * usdToEtbRate).toFixed(2)) : rawAmount;
       const displayAmt = cur === "USD"
         ? `$${formatAmtNumber(rawAmount)} USD (${formatAmtNumber(amountEtb)} ETB)`
         : `${formatAmtNumber(amountEtb)} ETB`;
@@ -3161,20 +3174,21 @@
       const raw = parseFloat(document.getElementById("withAmount").value);
       const labelEl = document.getElementById("withAmountLabel");
       const hintEl = document.getElementById("withCurrencyHint");
+      const rateStr = formatRateDisplay(usdToEtbRate);
 
       if (cur === "USD") {
         if (labelEl) labelEl.innerHTML = 'Amount (USD $) — Min 300 • Max 25,000 • Daily 100,000 ETB eq. <span class="req-star">*</span>';
         if (hintEl) {
           hintEl.innerText = !isNaN(raw) && raw > 0
-            ? `≈ ${(raw * USD_TO_ETB_RATE).toFixed(2)} ETB (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
-            : `USD option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
+            ? `≈ ${(raw * usdToEtbRate).toFixed(2)} ETB (Rate: 1 USD = ${rateStr} ETB)`
+            : `USD option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       } else {
         if (labelEl) labelEl.innerHTML = 'Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000 <span class="req-star">*</span>';
         if (hintEl) {
           hintEl.innerText = !isNaN(raw) && raw > 0
-            ? `≈ $${(raw / USD_TO_ETB_RATE).toFixed(2)} USD (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
-            : `ETB option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
+            ? `≈ $${(raw / usdToEtbRate).toFixed(2)} USD (Rate: 1 USD = ${rateStr} ETB)`
+            : `ETB option selected • Rate: 1 USD = ${rateStr} ETB`;
         }
       }
 
@@ -3186,8 +3200,8 @@
       const fee = raw * 0.05;
       const net = raw - fee;
       if (cur === "USD") {
-        document.getElementById("calcFee").innerText = `-$${fee.toFixed(2)} USD (-${(fee * USD_TO_ETB_RATE).toFixed(2)} ETB)`;
-        document.getElementById("calcNetPay").innerText = `$${net.toFixed(2)} USD (${(net * USD_TO_ETB_RATE).toFixed(2)} ETB)`;
+        document.getElementById("calcFee").innerText = `-$${fee.toFixed(2)} USD (-${(fee * usdToEtbRate).toFixed(2)} ETB)`;
+        document.getElementById("calcNetPay").innerText = `$${net.toFixed(2)} USD (${(net * usdToEtbRate).toFixed(2)} ETB)`;
       } else {
         document.getElementById("calcFee").innerText = "-" + fee.toFixed(2) + " ETB";
         document.getElementById("calcNetPay").innerText = net.toFixed(2) + " ETB";
@@ -3234,19 +3248,19 @@
         return;
       }
 
-      const amountEtb = cur === "USD" ? Number((rawAmount * USD_TO_ETB_RATE).toFixed(2)) : rawAmount;
+      const amountEtb = cur === "USD" ? Number((rawAmount * usdToEtbRate).toFixed(2)) : rawAmount;
 
       if (amountEtb < 300) {
-        showAppBanner("Minimum withdrawal amount is 300 ETB.", false);
+        showAppBanner("Minimum withdrawal is 300 Birr, so a lower amount is not allowed. Please enter at least 300 Birr.", false);
         return;
       }
       if (amountEtb > 25000) {
-        showAppBanner("Maximum withdrawal amount in a single transaction is 25,000 ETB.", false);
+        showAppBanner("The maximum withdrawal in a single transaction is 25,000 Birr, so amounts above 25,000 Birr are not allowed.", false);
         return;
       }
       const todayTotal = getTodayWithdrawnTotal();
       if (todayTotal + amountEtb > 100000) {
-        showAppBanner(`Daily withdrawal limit is 100,000 ETB. Remaining today: ${Math.max(0, 100000 - todayTotal).toLocaleString()} ETB.`, false);
+        showAppBanner("The maximum withdrawal within 24 hours is 100,000 Birr. You have reached your daily limit and cannot make another withdrawal right now.", false);
         return;
       }
 
@@ -3537,6 +3551,10 @@
       renderLiveFlowTicker();
       syncNotificationsUI();
       renderAllSectionActivities();
+      fetchLiveUsdToEtbRate().then(() => {
+        updateDepositCurrencyUI();
+        calculateNetPay();
+      });
       if (restoreSessionState()) {
         loadUserDataFromSupabase();
       }
