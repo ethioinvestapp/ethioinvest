@@ -362,6 +362,21 @@
       font-weight: 700;
     }
 
+    .field-req-error {
+      display: none;
+      color: #f87171;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .field-req-error.show {
+      display: block;
+    }
+    .input-req-invalid {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+    }
+
     .app-action-banner {
       display: none;
       margin-bottom: 10px;
@@ -1135,31 +1150,34 @@
           </div>
 
           <div class="form-group">
-            <label>Currency Option</label>
-            <select id="depCurrency" onchange="updateDepositCurrencyUI()">
+            <label>Currency Option <span class="req-star">*</span></label>
+            <select id="depCurrency" onchange="updateDepositCurrencyUI(); clearFieldError('depCurrency', 'errDepCurrency');">
               <option value="ETB">ETB (Ethiopian Birr)</option>
               <option value="USD">USD ($ Dollar)</option>
             </select>
+            <div id="errDepCurrency" class="field-req-error">This is required. Please fill it.</div>
           </div>
 
           <div class="form-group">
-            <label>Select Payment Account</label>
-            <select id="depMethod">
+            <label>Select Payment Account <span class="req-star">*</span></label>
+            <select id="depMethod" onchange="clearFieldError('depMethod', 'errDepMethod');">
               <option value="Telebirr (0964488470)">Telebirr - 0964488470</option>
               <option value="CBE (1000298833585 • SWIFT: CBETETAA)">CBE - 1000298833585 (SWIFT: CBETETAA)</option>
               <option value="Bank of Abyssinia (166455979 • SWIFT: ABYSETAA)">Abyssinia - 166455979 (SWIFT: ABYSETAA)</option>
               <option value="WorldRemit / Remitly USD (Bawoke Desta Darcha)">WorldRemit / Remitly (USD) - Bawoke Desta Darcha</option>
               <option value="USDT (TRC20 - USD)">USDT (TRC20 - USD)</option>
             </select>
+            <div id="errDepMethod" class="field-req-error">This is required. Please fill it.</div>
           </div>
 
           <div class="form-group">
-            <label>Sender Name / Reference (Optional for USD & Bank)</label>
-            <input type="text" id="depSenderRef" placeholder="Sender name or transfer reference" />
+            <label>Sender Name / Reference <span class="req-star">*</span></label>
+            <input type="text" id="depSenderRef" placeholder="Sender name or transfer reference" oninput="clearFieldError('depSenderRef', 'errDepSenderRef');" />
+            <div id="errDepSenderRef" class="field-req-error">This is required. Please fill it.</div>
           </div>
 
           <div class="form-group">
-            <label id="depAmountLabel">Select Amount or Enter Custom Amount (ETB)</label>
+            <label id="depAmountLabel">Select Amount or Enter Custom Amount (ETB) <span class="req-star">*</span></label>
             <div class="preset-amounts-grid" id="presetAmountsGrid">
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(500, this)">500</button>
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(600, this)">600</button>
@@ -1168,8 +1186,9 @@
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(1500, this)">1500</button>
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(2000, this)">2000</button>
             </div>
-            <input type="number" id="depAmount" placeholder="Enter amount (ETB)" oninput="clearPresetSelection(); updateDepositCurrencyUI();" />
+            <input type="number" id="depAmount" placeholder="Enter amount (ETB)" oninput="clearPresetSelection(); updateDepositCurrencyUI(); clearFieldError('depAmount', 'errDepAmount');" />
             <div class="usd-equiv-hint" id="depCurrencyHint"></div>
+            <div id="errDepAmount" class="field-req-error">This is required. Please fill it.</div>
           </div>
 
           <div class="form-group">
@@ -1178,10 +1197,11 @@
             </span>
             <div class="wide-screenshot-box">
               <label for="depReceiptInput" class="add-file-trigger">Add file</label>
-              <input type="file" id="depReceiptInput" accept="image/*" style="display: none;" onchange="handleReceiptFile(this)" />
+              <input type="file" id="depReceiptInput" accept="image/*" style="display: none;" onchange="handleReceiptFile(this); clearFieldError('depReceiptInput', 'errDepReceipt');" />
               <span class="file-name-text" id="receiptFileName">No screenshot selected (*)</span>
               <img id="receiptPreview" class="receipt-preview" alt="Payment Screenshot" />
             </div>
+            <div id="errDepReceipt" class="field-req-error">This is required. Please fill it.</div>
           </div>
 
           <button type="button" class="btn-success" onclick="submitDeposit()">Confirm</button>
@@ -1200,30 +1220,34 @@
         <div id="panel-withdrawal" class="inner-panel">
           <h3>Withdrawal (ETB / USD)</h3>
           <div class="form-group">
-            <label>Currency Option</label>
-            <select id="withCurrency" onchange="calculateNetPay()">
+            <label>Currency Option <span class="req-star">*</span></label>
+            <select id="withCurrency" onchange="calculateNetPay(); clearFieldError('withCurrency', 'errWithCurrency');">
               <option value="ETB">ETB (Ethiopian Birr)</option>
               <option value="USD">USD ($ Dollar)</option>
             </select>
+            <div id="errWithCurrency" class="field-req-error">This is required. Please fill it.</div>
           </div>
           <div class="form-group">
-            <label>Method</label>
-            <select id="withMethod">
+            <label>Method <span class="req-star">*</span></label>
+            <select id="withMethod" onchange="clearFieldError('withMethod', 'errWithMethod');">
               <option value="Telebirr">Telebirr</option>
               <option value="CBE">CBE</option>
               <option value="Bank of Abyssinia">Abyssinia</option>
               <option value="WorldRemit / Remitly (USD)">WorldRemit / Remitly (USD)</option>
               <option value="USDT (TRC20 - USD)">USDT (TRC20 - USD)</option>
             </select>
+            <div id="errWithMethod" class="field-req-error">This is required. Please fill it.</div>
           </div>
           <div class="form-group">
-            <label>Account / Phone / USD Receiver Details</label>
-            <input type="text" id="withUserAccount" placeholder="09... / 1000... / Full Name & Country" />
+            <label>Account / Phone / USD Receiver Details <span class="req-star">*</span></label>
+            <input type="text" id="withUserAccount" placeholder="09... / 1000... / Full Name & Country" oninput="clearFieldError('withUserAccount', 'errWithUserAccount');" />
+            <div id="errWithUserAccount" class="field-req-error">This is required. Please fill it.</div>
           </div>
           <div class="form-group">
-            <label id="withAmountLabel">Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000</label>
-            <input type="number" id="withAmount" oninput="calculateNetPay()" placeholder="1000" min="1" />
+            <label id="withAmountLabel">Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000 <span class="req-star">*</span></label>
+            <input type="number" id="withAmount" oninput="calculateNetPay(); clearFieldError('withAmount', 'errWithAmount');" placeholder="1000" min="1" />
             <div class="usd-equiv-hint" id="withCurrencyHint"></div>
+            <div id="errWithAmount" class="field-req-error">This is required. Please fill it.</div>
           </div>
           <div class="calc-box">
             <div class="calc-row">
@@ -1441,6 +1465,7 @@
     const NEW_USER_ANN_CUTOFF_KEY = "ethioinvest_new_user_ann_cutoff_v1";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
     const USD_TO_ETB_RATE = 163.44;
+    const REQUIRED_MSG = "This is required. Please fill it.";
     const DEFAULT_WELCOME_ANNOUNCEMENT = {
       id: "welcome-ethioinvest-default",
       message: "EthioInvest: Hello, Wellcome to Ethio Invest Platform",
@@ -1467,6 +1492,20 @@
     let isClaimingDailyTask = false;
     let taskCelebrationTimer = null;
     let actionBannerTimer = null;
+
+    function setFieldError(inputId, errId, show) {
+      const inp = document.getElementById(inputId);
+      const err = document.getElementById(errId);
+      if (inp) inp.classList.toggle("input-req-invalid", Boolean(show));
+      if (err) {
+        err.innerText = REQUIRED_MSG;
+        err.classList.toggle("show", Boolean(show));
+      }
+    }
+
+    function clearFieldError(inputId, errId) {
+      setFieldError(inputId, errId, false);
+    }
 
     function initTelegramMiniAppIfPresent() {
       try {
@@ -1507,7 +1546,7 @@
       const val = parseFloat(inputEl && inputEl.value);
 
       if (cur === "USD") {
-        if (labelEl) labelEl.innerText = "Select Amount or Enter Custom Amount (USD $)";
+        if (labelEl) labelEl.innerHTML = 'Select Amount or Enter Custom Amount (USD $) <span class="req-star">*</span>';
         if (inputEl) inputEl.placeholder = "Enter amount in USD (e.g. 10)";
         if (methodEl && methodEl.selectedIndex === 0) {
           methodEl.value = "WorldRemit / Remitly USD (Bawoke Desta Darcha)";
@@ -1518,7 +1557,7 @@
             : `USD option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
         }
       } else {
-        if (labelEl) labelEl.innerText = "Select Amount or Enter Custom Amount (ETB)";
+        if (labelEl) labelEl.innerHTML = 'Select Amount or Enter Custom Amount (ETB) <span class="req-star">*</span>';
         if (inputEl) inputEl.placeholder = "Enter amount (ETB)";
         if (hintEl) {
           hintEl.innerText = !isNaN(val) && val > 0
@@ -2189,6 +2228,7 @@
       if (btnEl) btnEl.classList.add("selected");
       const inp = document.getElementById("depAmount");
       if (inp) inp.value = String(amt);
+      clearFieldError("depAmount", "errDepAmount");
       updateDepositCurrencyUI();
     }
 
@@ -3030,18 +3070,25 @@
     }
 
     async function submitDeposit() {
-      const cur = getSelectedCurrency("depCurrency");
-      const method = document.getElementById("depMethod").value;
+      const curEl = document.getElementById("depCurrency");
+      const methodEl = document.getElementById("depMethod");
       const senderRefEl = document.getElementById("depSenderRef");
-      const senderRef = senderRefEl ? senderRefEl.value.trim() : "";
-      const rawAmount = parseFloat(document.getElementById("depAmount").value);
+      const amountEl = document.getElementById("depAmount");
 
-      if (isNaN(rawAmount) || rawAmount <= 0) {
-        showAppBanner("Please enter a valid deposit amount.", false);
-        return;
-      }
-      if (!selectedReceiptName || !selectedReceiptDataUrl) {
-        showAppBanner("Payment screenshot (*) is required!", false);
+      const cur = curEl ? curEl.value : "";
+      const method = methodEl ? methodEl.value : "";
+      const senderRef = senderRefEl ? senderRefEl.value.trim() : "";
+      const rawAmount = parseFloat(amountEl ? amountEl.value : "");
+
+      let hasMissing = false;
+      if (!cur) { setFieldError("depCurrency", "errDepCurrency", true); hasMissing = true; } else { clearFieldError("depCurrency", "errDepCurrency"); }
+      if (!method) { setFieldError("depMethod", "errDepMethod", true); hasMissing = true; } else { clearFieldError("depMethod", "errDepMethod"); }
+      if (!senderRef) { setFieldError("depSenderRef", "errDepSenderRef", true); hasMissing = true; } else { clearFieldError("depSenderRef", "errDepSenderRef"); }
+      if (isNaN(rawAmount) || rawAmount <= 0) { setFieldError("depAmount", "errDepAmount", true); hasMissing = true; } else { clearFieldError("depAmount", "errDepAmount"); }
+      if (!selectedReceiptName || !selectedReceiptDataUrl) { setFieldError("depReceiptInput", "errDepReceipt", true); hasMissing = true; } else { clearFieldError("depReceiptInput", "errDepReceipt"); }
+
+      if (hasMissing) {
+        showAppBanner(REQUIRED_MSG, false);
         return;
       }
 
@@ -3085,7 +3132,7 @@
         showAppBanner("Deposit error: " + err.message, false);
       }
 
-      document.getElementById("depAmount").value = "";
+      amountEl.value = "";
       if (senderRefEl) senderRefEl.value = "";
       clearPresetSelection();
       updateDepositCurrencyUI();
@@ -3103,14 +3150,14 @@
       const hintEl = document.getElementById("withCurrencyHint");
 
       if (cur === "USD") {
-        if (labelEl) labelEl.innerText = "Amount (USD $) — Min 300 • Max 25,000 • Daily 100,000 ETB eq.";
+        if (labelEl) labelEl.innerHTML = 'Amount (USD $) — Min 300 • Max 25,000 • Daily 100,000 ETB eq. <span class="req-star">*</span>';
         if (hintEl) {
           hintEl.innerText = !isNaN(raw) && raw > 0
             ? `≈ ${(raw * USD_TO_ETB_RATE).toFixed(2)} ETB (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
             : `USD option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
         }
       } else {
-        if (labelEl) labelEl.innerText = "Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000";
+        if (labelEl) labelEl.innerHTML = 'Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000 <span class="req-star">*</span>';
         if (hintEl) {
           hintEl.innerText = !isNaN(raw) && raw > 0
             ? `≈ $${(raw / USD_TO_ETB_RATE).toFixed(2)} USD`
@@ -3154,13 +3201,24 @@
 
     async function submitWithdrawal() {
       if (!currentUser) return;
-      const cur = getSelectedCurrency("withCurrency");
-      const method = document.getElementById("withMethod").value;
-      const userAcc = document.getElementById("withUserAccount").value.trim();
-      const rawAmount = parseFloat(document.getElementById("withAmount").value);
+      const curEl = document.getElementById("withCurrency");
+      const methodEl = document.getElementById("withMethod");
+      const accEl = document.getElementById("withUserAccount");
+      const amtEl = document.getElementById("withAmount");
 
-      if (!userAcc || isNaN(rawAmount) || rawAmount <= 0) {
-        showAppBanner("Please enter account and valid amount.", false);
+      const cur = curEl ? curEl.value : "";
+      const method = methodEl ? methodEl.value : "";
+      const userAcc = accEl ? accEl.value.trim() : "";
+      const rawAmount = parseFloat(amtEl ? amtEl.value : "");
+
+      let hasMissing = false;
+      if (!cur) { setFieldError("withCurrency", "errWithCurrency", true); hasMissing = true; } else { clearFieldError("withCurrency", "errWithCurrency"); }
+      if (!method) { setFieldError("withMethod", "errWithMethod", true); hasMissing = true; } else { clearFieldError("withMethod", "errWithMethod"); }
+      if (!userAcc) { setFieldError("withUserAccount", "errWithUserAccount", true); hasMissing = true; } else { clearFieldError("withUserAccount", "errWithUserAccount"); }
+      if (isNaN(rawAmount) || rawAmount <= 0) { setFieldError("withAmount", "errWithAmount", true); hasMissing = true; } else { clearFieldError("withAmount", "errWithAmount"); }
+
+      if (hasMissing) {
+        showAppBanner(REQUIRED_MSG, false);
         return;
       }
 
@@ -3203,7 +3261,7 @@
             status: "pending"
           })
         });
-        document.getElementById("withAmount").value = "";
+        amtEl.value = "";
         calculateNetPay();
         await loadUserDataFromSupabase();
         showAppBanner("Withdrawal pending • በ 48 ሰዓት ውስጥ ክፍያው ይደርስዎታል • Your payment will arrive within 48 hours.", true);
