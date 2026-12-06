@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EthioInvest - ETB Investment Platform</title>
+  <title>EthioInvest - ETB & USD Investment Platform</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#0284c7" />
   <script>
@@ -355,6 +355,49 @@
       text-align: center;
     }
 
+    .usd-equiv-hint {
+      font-size: 0.72rem;
+      color: #38bdf8;
+      margin-top: 4px;
+      font-weight: 700;
+    }
+
+    .intl-remit-box {
+      background: rgba(2, 132, 199, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+    .intl-remit-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .intl-remit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
+    }
+    .intl-remit-guide {
+      margin-top: 6px;
+      color: #86efac;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+
     #confettiCanvas {
       position: fixed;
       inset: 0;
@@ -549,6 +592,7 @@
     .bank-info { min-width: 0; }
     .bank-info strong { display: block; font-size: 0.78rem; color: var(--accent); }
     .bank-info span { font-size: 0.84rem; font-weight: 700; color: var(--text-main); word-break: break-all; }
+    .bank-info small { display: block; font-size: 0.69rem; color: var(--text-muted); margin-top: 1px; }
     .copy-sign-btn {
       background: var(--border-subtle); color: var(--text-main); border: 1px solid var(--border-input);
       padding: 5px 9px; border-radius: 7px; font-size: 0.9rem; line-height: 1.2; cursor: pointer; min-width: 54px; text-align: center; flex-shrink: 0;
@@ -817,7 +861,7 @@
   <div id="app-launch-splash" aria-live="polite">
     <div class="splash-card">
       <div class="splash-brand">EthioInvest</div>
-      <div class="splash-sub">ETB Investment Platform</div>
+      <div class="splash-sub">ETB & USD Investment Platform</div>
       <div class="splash-bar-track">
         <div class="splash-bar-fill" id="splashBarFill"></div>
       </div>
@@ -995,7 +1039,7 @@
           <span>Deposit</span>
         </button>
         <div id="panel-deposit" class="inner-panel">
-          <h3>Deposit ETB</h3>
+          <h3>Deposit (ETB / USD)</h3>
 
           <div class="bank-card">
             <div class="bank-left">
@@ -1024,7 +1068,7 @@
                 <circle cx="60" cy="60" r="24" fill="none" stroke="#fff3c4" stroke-width="1.2"/>
                 <text x="60" y="66" text-anchor="middle" fill="#3a2104" font-size="19" font-weight="900">CBE</text>
               </svg>
-              <div class="bank-info"><strong>CBE</strong><span>1000298833585</span></div>
+              <div class="bank-info"><strong>CBE</strong><span>1000298833585</span><small>SWIFT: CBETETAA</small></div>
             </div>
             <button class="copy-sign-btn" onclick="copyReplaceSign(this, '1000298833585')" title="Copy">⧉</button>
           </div>
@@ -1040,22 +1084,54 @@
                 <polygon points="18,82 29,63 50,63 39,82" fill="#e6a82e"/>
                 <polygon points="102,38 91,57 70,57 81,38" fill="#e6a82e"/>
               </svg>
-              <div class="bank-info"><strong>Abyssinia</strong><span>166455979</span></div>
+              <div class="bank-info"><strong>Abyssinia</strong><span>166455979</span><small>SWIFT: ABYSETAA</small></div>
             </div>
             <button class="copy-sign-btn" onclick="copyReplaceSign(this, '166455979')" title="Copy">⧉</button>
+          </div>
+
+          <!-- International / WorldRemit / Remitly Receiver Info Card -->
+          <div class="intl-remit-box" id="intlRemitInfoCard">
+            <div class="intl-remit-title">
+              <span>🌍 International / WorldRemit / Remitly (USD)</span>
+              <span>Ethiopia</span>
+            </div>
+            <div class="intl-remit-row">
+              <div><strong>Receiver Name:</strong> <span>Bawoke Desta Darcha</span></div>
+              <button type="button" class="copy-sign-btn" onclick="copyReplaceSign(this, 'Bawoke Desta Darcha')" title="Copy Name">⧉</button>
+            </div>
+            <div class="intl-remit-row">
+              <div><strong>CBE SWIFT:</strong> <span>CBETETAA</span></div>
+              <button type="button" class="copy-sign-btn" onclick="copyReplaceSign(this, 'CBETETAA')" title="Copy CBE SWIFT">⧉</button>
+            </div>
+            <div class="intl-remit-row">
+              <div><strong>Abyssinia SWIFT:</strong> <span>ABYSETAA</span></div>
+              <button type="button" class="copy-sign-btn" onclick="copyReplaceSign(this, 'ABYSETAA')" title="Copy Abyssinia SWIFT">⧉</button>
+            </div>
+            <div class="intl-remit-guide" id="intlRemitGuideText">
+              በ WorldRemit / Remitly ወደ Bawoke Desta Darcha (CBE: 1000298833585 / SWIFT: CBETETAA ወይም Abyssinia: 166455979 / SWIFT: ABYSETAA) ልከው ደረሰኙን (screenshot) ከታች ይጫኑ። • Send via WorldRemit/Remitly to Bawoke Desta Darcha, then upload the receipt screenshot below.
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Currency Option</label>
+            <select id="depCurrency" onchange="updateDepositCurrencyUI()">
+              <option value="ETB">ETB (Ethiopian Birr)</option>
+              <option value="USD">USD ($ Dollar)</option>
+            </select>
           </div>
 
           <div class="form-group">
             <label>Select Payment Account</label>
             <select id="depMethod">
               <option value="Telebirr (0964488470)">Telebirr - 0964488470</option>
-              <option value="CBE (1000298833585)">CBE - 1000298833585</option>
-              <option value="Bank of Abyssinia (166455979)">Abyssinia - 166455979</option>
+              <option value="CBE (1000298833585 • SWIFT: CBETETAA)">CBE - 1000298833585 (SWIFT: CBETETAA)</option>
+              <option value="Bank of Abyssinia (166455979 • SWIFT: ABYSETAA)">Abyssinia - 166455979 (SWIFT: ABYSETAA)</option>
+              <option value="WorldRemit / Remitly USD (Bawoke Desta Darcha)">WorldRemit / Remitly (USD) - Bawoke Desta Darcha</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label>Select Amount or Enter Custom Amount (ETB)</label>
+            <label id="depAmountLabel">Select Amount or Enter Custom Amount (ETB)</label>
             <div class="preset-amounts-grid" id="presetAmountsGrid">
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(500, this)">500</button>
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(600, this)">600</button>
@@ -1064,7 +1140,8 @@
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(1500, this)">1500</button>
               <button type="button" class="preset-amt-btn" onclick="selectPresetAmount(2000, this)">2000</button>
             </div>
-            <input type="number" id="depAmount" placeholder="Enter amount (ETB)" oninput="clearPresetSelection()" />
+            <input type="number" id="depAmount" placeholder="Enter amount (ETB)" oninput="clearPresetSelection(); updateDepositCurrencyUI();" />
+            <div class="usd-equiv-hint" id="depCurrencyHint"></div>
           </div>
 
           <div class="form-group">
@@ -1093,22 +1170,31 @@
           <span>Withdrawal</span>
         </button>
         <div id="panel-withdrawal" class="inner-panel">
-          <h3>Withdrawal</h3>
+          <h3>Withdrawal (ETB / USD)</h3>
+          <div class="form-group">
+            <label>Currency Option</label>
+            <select id="withCurrency" onchange="calculateNetPay()">
+              <option value="ETB">ETB (Ethiopian Birr)</option>
+              <option value="USD">USD ($ Dollar)</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>Method</label>
             <select id="withMethod">
               <option value="Telebirr">Telebirr</option>
               <option value="CBE">CBE</option>
               <option value="Bank of Abyssinia">Abyssinia</option>
+              <option value="WorldRemit / Remitly (USD)">WorldRemit / Remitly (USD)</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Account / Phone</label>
-            <input type="text" id="withUserAccount" placeholder="09... / 1000..." />
+            <label>Account / Phone / USD Receiver Details</label>
+            <input type="text" id="withUserAccount" placeholder="09... / 1000... / Full Name & Country" />
           </div>
           <div class="form-group">
-            <label>Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000</label>
-            <input type="number" id="withAmount" oninput="calculateNetPay()" placeholder="1000" min="300" max="25000" />
+            <label id="withAmountLabel">Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000</label>
+            <input type="number" id="withAmount" oninput="calculateNetPay()" placeholder="1000" min="1" />
+            <div class="usd-equiv-hint" id="withCurrencyHint"></div>
           </div>
           <div class="calc-box">
             <div class="calc-row">
@@ -1284,7 +1370,7 @@
         <div id="panel-faq" class="inner-panel">
           <h3>Help / FAQ</h3>
           <p style="font-size: 0.74rem; color: var(--text-label); line-height: 1.45;">
-            • Screenshot (*) is required.<br />• Withdrawal fee is 5% (Min 300, Max 25,000 per tx, 100,000/day).
+            • Screenshot (*) is required.<br />• Withdrawal fee is 5% (Min 300, Max 25,000 per tx, 100,000/day).<br />• International USD senders can send via WorldRemit / Remitly to Bawoke Desta Darcha (CBE SWIFT: CBETETAA / Abyssinia SWIFT: ABYSETAA).
           </p>
           <button type="button" class="back-to-tiles-btn" onclick="closeAllInnerPanels('bnav-home')">Back</button>
         </div>
@@ -1325,6 +1411,7 @@
     const SESSION_STORAGE_KEY = "ethioinvest_active_session_v1";
     const NEW_USER_ANN_CUTOFF_KEY = "ethioinvest_new_user_ann_cutoff_v1";
     const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
+    const USD_TO_ETB_RATE = 163.44;
     const DEFAULT_WELCOME_ANNOUNCEMENT = {
       id: "welcome-ethioinvest-default",
       message: "EthioInvest: Hello, Wellcome to Ethio Invest Platform",
@@ -1350,6 +1437,41 @@
     let activeTaskSelection = null;
     let isClaimingDailyTask = false;
     let taskCelebrationTimer = null;
+
+    function getSelectedCurrency(selectId) {
+      const el = document.getElementById(selectId);
+      return el && el.value === "USD" ? "USD" : "ETB";
+    }
+
+    function updateDepositCurrencyUI() {
+      const cur = getSelectedCurrency("depCurrency");
+      const labelEl = document.getElementById("depAmountLabel");
+      const inputEl = document.getElementById("depAmount");
+      const hintEl = document.getElementById("depCurrencyHint");
+      const methodEl = document.getElementById("depMethod");
+      const val = parseFloat(inputEl && inputEl.value);
+
+      if (cur === "USD") {
+        if (labelEl) labelEl.innerText = "Select Amount or Enter Custom Amount (USD $)";
+        if (inputEl) inputEl.placeholder = "Enter amount in USD (e.g. 10)";
+        if (methodEl && methodEl.selectedIndex === 0) {
+          methodEl.value = "WorldRemit / Remitly USD (Bawoke Desta Darcha)";
+        }
+        if (hintEl) {
+          hintEl.innerText = !isNaN(val) && val > 0
+            ? `≈ ${(val * USD_TO_ETB_RATE).toFixed(2)} ETB (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
+            : `USD option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
+        }
+      } else {
+        if (labelEl) labelEl.innerText = "Select Amount or Enter Custom Amount (ETB)";
+        if (inputEl) inputEl.placeholder = "Enter amount (ETB)";
+        if (hintEl) {
+          hintEl.innerText = !isNaN(val) && val > 0
+            ? `≈ $${(val / USD_TO_ETB_RATE).toFixed(2)} USD`
+            : "";
+        }
+      }
+    }
 
     function getTaskCooldownKey(taskKey) {
       return `ethioinvest_task_claimed_at_${currentUser || "guest"}_${taskKey}`;
@@ -2012,6 +2134,7 @@
       if (btnEl) btnEl.classList.add("selected");
       const inp = document.getElementById("depAmount");
       if (inp) inp.value = String(amt);
+      updateDepositCurrencyUI();
     }
 
     function clearPresetSelection() {
@@ -2214,7 +2337,7 @@
           detailsEl.innerHTML = `
             <div><strong>Receipt ID:</strong> ${receipt.id}</div>
             <div><strong>Account:</strong> ${receipt.account}</div>
-            <div><strong>Amount:</strong> ${receipt.amount} ETB</div>
+            <div><strong>Amount:</strong> ${receipt.amount}</div>
             <div><strong>Status:</strong> Deposit pending</div>
             <div><strong>Date:</strong> ${receipt.date}</div>
           `;
@@ -2255,7 +2378,7 @@
           ["Receipt ID", receipt.id],
           ["Full Name", getActiveFullName()],
           ["Account", receipt.account],
-          ["Amount", `${receipt.amount} ETB`],
+          ["Amount", `${receipt.amount}`],
           ["Status", "Deposit pending"],
           ["Date", receipt.date]
         ];
@@ -2630,6 +2753,8 @@
       document.getElementById("headerUserSub").innerText = formatUserHeaderLabel();
       updateNotificationBellVisibility(true);
       refreshDailyTaskButtonsUI();
+      updateDepositCurrencyUI();
+      calculateNetPay();
       renderLiveFlowTicker();
       renderAllSectionActivities();
     }
@@ -2753,6 +2878,8 @@
       if (tileEl) tileEl.classList.add("active");
       if (panelName === "notifications") markAllAnnouncementsSeen();
       if (panelName === "dailytask") refreshDailyTaskButtonsUI();
+      if (panelName === "deposit") updateDepositCurrencyUI();
+      if (panelName === "withdrawal") calculateNetPay();
       renderAllSectionActivities();
 
       document.querySelectorAll(".bnav-btn").forEach(b => b.classList.remove("active"));
@@ -2841,10 +2968,11 @@
     }
 
     async function submitDeposit() {
+      const cur = getSelectedCurrency("depCurrency");
       const method = document.getElementById("depMethod").value;
-      const amount = parseFloat(document.getElementById("depAmount").value);
+      const rawAmount = parseFloat(document.getElementById("depAmount").value);
 
-      if (isNaN(amount) || amount <= 0) {
+      if (isNaN(rawAmount) || rawAmount <= 0) {
         alert("Please enter a valid deposit amount.");
         return;
       }
@@ -2853,11 +2981,15 @@
         return;
       }
 
-      const amtText = formatAmtNumber(amount);
+      const amountEtb = cur === "USD" ? Number((rawAmount * USD_TO_ETB_RATE).toFixed(2)) : rawAmount;
+      const displayAmt = cur === "USD"
+        ? `$${formatAmtNumber(rawAmount)} USD (${formatAmtNumber(amountEtb)} ETB)`
+        : `${formatAmtNumber(amountEtb)} ETB`;
+
       const receiptObj = {
         id: "RCP-" + Date.now(),
-        account: method,
-        amount: amtText,
+        account: `${method} [${cur}]`,
+        amount: displayAmt,
         date: new Date().toLocaleString()
       };
 
@@ -2872,11 +3004,11 @@
           body: JSON.stringify({
             user_id: userId,
             type: "deposit",
-            amount,
+            amount: amountEtb,
             fee: 0,
-            net_amount: amount,
-            payment_method: method,
-            account_details: method,
+            net_amount: amountEtb,
+            payment_method: `${method} (${cur})`,
+            account_details: `${method} (${cur})`,
             screenshot_url: screenshotToSend,
             status: "pending"
           })
@@ -2888,6 +3020,7 @@
 
       document.getElementById("depAmount").value = "";
       clearPresetSelection();
+      updateDepositCurrencyUI();
       document.getElementById("depReceiptInput").value = "";
       selectedReceiptName = "";
       selectedReceiptDataUrl = "";
@@ -2896,15 +3029,41 @@
     }
 
     function calculateNetPay() {
+      const cur = getSelectedCurrency("withCurrency");
       const raw = parseFloat(document.getElementById("withAmount").value);
+      const labelEl = document.getElementById("withAmountLabel");
+      const hintEl = document.getElementById("withCurrencyHint");
+
+      if (cur === "USD") {
+        if (labelEl) labelEl.innerText = "Amount (USD $) — Min 300 • Max 25,000 • Daily 100,000 ETB eq.";
+        if (hintEl) {
+          hintEl.innerText = !isNaN(raw) && raw > 0
+            ? `≈ ${(raw * USD_TO_ETB_RATE).toFixed(2)} ETB (Rate: 1 USD = ${USD_TO_ETB_RATE} ETB)`
+            : `USD option selected • Rate: 1 USD = ${USD_TO_ETB_RATE} ETB`;
+        }
+      } else {
+        if (labelEl) labelEl.innerText = "Amount (ETB) — Min 300 • Max 25,000 • Daily 100,000";
+        if (hintEl) {
+          hintEl.innerText = !isNaN(raw) && raw > 0
+            ? `≈ $${(raw / USD_TO_ETB_RATE).toFixed(2)} USD`
+            : "";
+        }
+      }
+
       if (isNaN(raw) || raw <= 0) {
-        document.getElementById("calcFee").innerText = "-0.00 ETB";
-        document.getElementById("calcNetPay").innerText = "0.00 ETB";
+        document.getElementById("calcFee").innerText = cur === "USD" ? "-$0.00 USD" : "-0.00 ETB";
+        document.getElementById("calcNetPay").innerText = cur === "USD" ? "$0.00 USD" : "0.00 ETB";
         return;
       }
       const fee = raw * 0.05;
-      document.getElementById("calcFee").innerText = "-" + fee.toFixed(2) + " ETB";
-      document.getElementById("calcNetPay").innerText = (raw - fee).toFixed(2) + " ETB";
+      const net = raw - fee;
+      if (cur === "USD") {
+        document.getElementById("calcFee").innerText = `-$${fee.toFixed(2)} USD (-${(fee * USD_TO_ETB_RATE).toFixed(2)} ETB)`;
+        document.getElementById("calcNetPay").innerText = `$${net.toFixed(2)} USD (${(net * USD_TO_ETB_RATE).toFixed(2)} ETB)`;
+      } else {
+        document.getElementById("calcFee").innerText = "-" + fee.toFixed(2) + " ETB";
+        document.getElementById("calcNetPay").innerText = net.toFixed(2) + " ETB";
+      }
     }
 
     function getTodayWithdrawnTotal() {
@@ -2927,34 +3086,38 @@
 
     async function submitWithdrawal() {
       if (!currentUser) return;
+      const cur = getSelectedCurrency("withCurrency");
       const method = document.getElementById("withMethod").value;
       const userAcc = document.getElementById("withUserAccount").value.trim();
-      const amount = parseFloat(document.getElementById("withAmount").value);
+      const rawAmount = parseFloat(document.getElementById("withAmount").value);
 
-      if (!userAcc || isNaN(amount) || amount <= 0) {
+      if (!userAcc || isNaN(rawAmount) || rawAmount <= 0) {
         alert("Please enter account and valid amount.");
         return;
       }
-      if (amount < 300) {
+
+      const amountEtb = cur === "USD" ? Number((rawAmount * USD_TO_ETB_RATE).toFixed(2)) : rawAmount;
+
+      if (amountEtb < 300) {
         alert("Minimum withdrawal amount is 300 ETB.");
         return;
       }
-      if (amount > 25000) {
+      if (amountEtb > 25000) {
         alert("Maximum withdrawal amount in a single transaction is 25,000 ETB.");
         return;
       }
       const todayTotal = getTodayWithdrawnTotal();
-      if (todayTotal + amount > 100000) {
+      if (todayTotal + amountEtb > 100000) {
         alert(`Daily withdrawal limit is 100,000 ETB. Remaining today: ${Math.max(0, 100000 - todayTotal).toLocaleString()} ETB.`);
         return;
       }
-      if (amount > Number(currentUserRecord?.balance || 0)) {
+      if (amountEtb > Number(currentUserRecord?.balance || 0)) {
         alert("Insufficient balance!");
         return;
       }
 
-      const fee = Number((amount * 0.05).toFixed(2));
-      const netAmount = Number((amount - fee).toFixed(2));
+      const feeEtb = Number((amountEtb * 0.05).toFixed(2));
+      const netAmountEtb = Number((amountEtb - feeEtb).toFixed(2));
 
       try {
         const userId = await ensureUserId();
@@ -2964,11 +3127,11 @@
           body: JSON.stringify({
             user_id: userId,
             type: "withdrawal",
-            amount,
-            fee,
-            net_amount: netAmount,
-            payment_method: method,
-            account_details: userAcc,
+            amount: amountEtb,
+            fee: feeEtb,
+            net_amount: netAmountEtb,
+            payment_method: `${method} (${cur})`,
+            account_details: `${userAcc} [${cur}]`,
             status: "pending"
           })
         });
@@ -3148,6 +3311,8 @@
       updateRegisterButtonState();
       renderEyeIconSvg(balanceHidden);
       refreshDailyTaskButtonsUI();
+      updateDepositCurrencyUI();
+      calculateNetPay();
       renderLiveFlowTicker();
       syncNotificationsUI();
       renderAllSectionActivities();
