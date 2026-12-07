@@ -344,14 +344,21 @@
       border: none;
       border-radius: 10px;
       padding: 14px 16px;
-      font-size: 1rem;
-      font-weight: 800;
+      font-size: 1.15rem;
+      font-weight: 900;
       cursor: pointer;
     }
     .task-gate-btn.claimed {
       background: #334155;
       color: #86efac;
       cursor: not-allowed;
+    }
+
+    .phone-code-row {
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      gap: 7px;
+      align-items: center;
     }
 
     .usd-equiv-hint {
@@ -367,6 +374,7 @@
       font-size: 0.72rem;
       font-weight: 800;
       margin-top: 4px;
+      line-height: 1.35;
     }
     .field-req-error.show {
       display: block;
@@ -974,30 +982,53 @@
 
       <div id="register-form" class="auth-form active">
         <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" id="regFullName" placeholder="Full Name" />
+          <label>Full Name <span class="req-star">*</span></label>
+          <input type="text" id="regFullName" placeholder="Full Name" oninput="clearFieldError('regFullName', 'errRegFullName');" />
+          <div id="errRegFullName" class="field-req-error">This is required. Please fill it.</div>
         </div>
+
         <div class="form-group">
-          <label>Phone Number</label>
-          <input type="text" id="regUser" placeholder="09..." />
+          <label>Country Code & Phone Number <span class="req-star">*</span></label>
+          <div class="phone-code-row">
+            <select id="regCountryCode" aria-label="Country Code" onchange="syncPhoneInputWithCountryCode();">
+              <option value="+251">🇪🇹 +251 (ET)</option>
+              <option value="+254">🇰🇪 +254 (KE)</option>
+              <option value="+1">🇺🇸 +1 (US/CA)</option>
+              <option value="+44">🇬🇧 +44 (UK)</option>
+              <option value="+971">🇦🇪 +971 (UAE)</option>
+              <option value="+49">🇩🇪 +49 (DE)</option>
+              <option value="+33">🇫🇷 +33 (FR)</option>
+              <option value="+27">🇿🇦 +27 (ZA)</option>
+              <option value="+234">🇳🇬 +234 (NG)</option>
+            </select>
+            <input type="text" id="regUser" placeholder="912345678 (9 digits)" oninput="clearFieldError('regUser', 'errRegUser');" />
+          </div>
+          <div id="errRegUser" class="field-req-error">This is required. Please fill it.</div>
         </div>
+
         <div class="form-group">
-          <label>Email Address (for Password Reset)</label>
-          <input type="email" id="regEmail" placeholder="name@example.com" />
+          <label>Email Address (for Password Reset) <span class="req-star">*</span></label>
+          <input type="email" id="regEmail" placeholder="name@example.com" oninput="clearFieldError('regEmail', 'errRegEmail');" />
+          <div id="errRegEmail" class="field-req-error">This is required. Please fill it.</div>
         </div>
+
         <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="regPass" placeholder="******" />
+          <label>Password (Min 6 • Uppercase, Lowercase, Number, Symbol) <span class="req-star">*</span></label>
+          <input type="password" id="regPass" placeholder="e.g. Pass@123" oninput="clearFieldError('regPass', 'errRegPass');" />
+          <div id="errRegPass" class="field-req-error">This is required. Please fill it.</div>
         </div>
+
         <div class="form-group">
-          <label>Confirm Password</label>
-          <input type="password" id="regConfirm" placeholder="******" />
+          <label>Confirm Password <span class="req-star">*</span></label>
+          <input type="password" id="regConfirm" placeholder="******" oninput="clearFieldError('regConfirm', 'errRegConfirm');" />
+          <div id="errRegConfirm" class="field-req-error">This is required. Please fill it.</div>
         </div>
 
         <label class="agree-rect-box" for="agreePolicyCheckbox">
-          <input type="checkbox" id="agreePolicyCheckbox" onchange="updateRegisterButtonState()" />
-          <span class="agree-rect-text">I agree to the Privacy Policy & Terms of EthioInvest</span>
+          <input type="checkbox" id="agreePolicyCheckbox" onchange="updateRegisterButtonState(); clearFieldError('agreePolicyCheckbox', 'errRegAgree');" />
+          <span class="agree-rect-text">I agree to the Privacy Policy & Terms of EthioInvest <span class="req-star">*</span></span>
         </label>
+        <div id="errRegAgree" class="field-req-error" style="margin-top:-8px; margin-bottom:10px;">This is required. Please fill it.</div>
 
         <button class="btn-success" id="createAccountBtn" onclick="registerUser()" disabled>Create Account</button>
       </div>
@@ -1005,7 +1036,7 @@
       <div id="login-form" class="auth-form">
         <div class="form-group">
           <label>Phone Number</label>
-          <input type="text" id="loginUser" placeholder="09..." />
+          <input type="text" id="loginUser" placeholder="09... / +251... / +254..." />
         </div>
         <div class="form-group">
           <label>Password</label>
@@ -1063,7 +1094,6 @@
       <div class="bonus-gate-title" id="taskModalTitle">50.00 ETB Bonus</div>
       <div class="bonus-gate-sub" id="taskModalSub">Tap Claim to add this reward to your balance (24h lock after claim).</div>
       <button type="button" class="task-gate-btn" id="taskModalClaimBtn" onclick="confirmDailyTaskClaim()">Claim</button>
-      <div class="bonus-gate-success-msg" id="taskModalSuccessMsg">Claimed</div>
       <button type="button" class="back-to-tiles-btn" onclick="closeDailyTaskClaimCard()">Back</button>
     </div>
   </div>
@@ -1497,6 +1527,18 @@
       time: new Date().toLocaleString()
     };
 
+    const COUNTRY_PHONE_RULES = {
+      "+251": { country: "Ethiopia", digits: 9, example: "912345678" },
+      "+254": { country: "Kenya", digits: 9, example: "712345678" },
+      "+1":   { country: "USA / Canada", digits: 10, example: "2025550199" },
+      "+44":  { country: "United Kingdom", digits: 10, example: "7911123456" },
+      "+971": { country: "UAE", digits: 9, example: "501234567" },
+      "+49":  { country: "Germany", digits: 10, example: "15123456789" },
+      "+33":  { country: "France", digits: 9, example: "612345678" },
+      "+27":  { country: "South Africa", digits: 9, example: "821234567" },
+      "+234": { country: "Nigeria", digits: 10, example: "8012345678" }
+    };
+
     let currentUser = null;
     let currentFullName = "";
     let currentUserRecord = null;
@@ -1545,6 +1587,68 @@
 
     function clearFieldError(inputId, errId) {
       setFieldError(inputId, errId, false);
+    }
+
+    function syncPhoneInputWithCountryCode() {
+      const codeEl = document.getElementById("regCountryCode");
+      const phoneEl = document.getElementById("regUser");
+      const code = codeEl ? codeEl.value : "+251";
+      const rule = COUNTRY_PHONE_RULES[code] || { country: code, digits: 9, example: "123456789" };
+      if (phoneEl) {
+        phoneEl.placeholder = `${rule.example} (${rule.digits} digits)`;
+        phoneEl.maxLength = rule.digits + 4;
+      }
+      clearFieldError("regUser", "errRegUser");
+    }
+
+    function isValidEmailAddress(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+    }
+
+    function normalizeAndValidatePhoneInput(countryCode, rawPhone) {
+      const code = String(countryCode || "+251");
+      const rule = COUNTRY_PHONE_RULES[code] || { country: code, digits: 9, example: "123456789" };
+      const codeDigits = code.replace(/^\+/, "");
+      const cleaned = String(rawPhone || "").replace(/\D/g, "");
+
+      let localDigits = cleaned;
+      if (localDigits.startsWith(codeDigits) && localDigits.length > rule.digits) {
+        localDigits = localDigits.slice(codeDigits.length);
+      } else if (code === "+251" && localDigits.startsWith("0") && localDigits.length === rule.digits + 1) {
+        localDigits = localDigits.slice(1);
+      }
+
+      if (localDigits.length !== rule.digits) {
+        return {
+          valid: false,
+          fullPhone: "",
+          message: `Please enter a valid ${rule.country} (${code}) phone number with exactly ${rule.digits} digits (for example: ${rule.example}).`
+        };
+      }
+
+      return {
+        valid: true,
+        fullPhone: `+${codeDigits}${localDigits}`,
+        message: ""
+      };
+    }
+
+    function validateStrongPassword(pass) {
+      const val = String(pass || "");
+      if (val.length < 6) {
+        return { valid: false, message: "Password must be at least 6 characters long." };
+      }
+      const hasUpper = /[A-Z]/.test(val);
+      const hasLower = /[a-z]/.test(val);
+      const hasNumber = /\d/.test(val);
+      const hasSymbol = /[^A-Za-z0-9]/.test(val);
+      if (!hasUpper || !hasLower || !hasNumber || !hasSymbol) {
+        return {
+          valid: false,
+          message: "Password must include at least one uppercase letter, one lowercase letter, one number, and one symbol."
+        };
+      }
+      return { valid: true, message: "" };
     }
 
     function showWithdrawalBalanceNotice(message) {
@@ -1728,7 +1832,7 @@
         const modalSub = document.getElementById("taskModalSub");
         if (modalBtn && modalSub) {
           if (remActive > 0) {
-            modalBtn.innerText = `Claimed (${formatRemaining24h(remActive)})`;
+            modalBtn.innerText = "🎁 🌸 Claimed";
             modalBtn.classList.add("claimed");
             modalBtn.disabled = true;
             modalSub.innerText = `Next claim available in ${formatRemaining24h(remActive)}.`;
@@ -1751,9 +1855,7 @@
       activeTaskSelection = { taskKey, rewardAmt, labelText };
       const overlay = document.getElementById("daily-task-fullscreen-overlay");
       const titleEl = document.getElementById("taskModalTitle");
-      const successEl = document.getElementById("taskModalSuccessMsg");
       if (titleEl) titleEl.innerText = `${rewardAmt}.00 ETB Bonus — ${labelText}`;
-      if (successEl) successEl.classList.remove("show");
       if (overlay) overlay.classList.add("active");
       refreshDailyTaskButtonsUI();
     }
@@ -1765,13 +1867,11 @@
       }
       activeTaskSelection = null;
       const overlay = document.getElementById("daily-task-fullscreen-overlay");
-      const successEl = document.getElementById("taskModalSuccessMsg");
-      if (successEl) successEl.classList.remove("show");
       if (overlay) overlay.classList.remove("active");
     }
 
     async function confirmDailyTaskClaim() {
-      if (!currentUser || !activeTaskSelection || isClaimingDailyTask) return;
+      if (!currentUser || !activeTaskSelection) return;
       const { taskKey, rewardAmt, labelText } = activeTaskSelection;
       if (getRemainingTaskCooldownMs(taskKey) > 0) {
         refreshDailyTaskButtonsUI();
@@ -1780,78 +1880,139 @@
 
       isClaimingDailyTask = true;
       const modalBtn = document.getElementById("taskModalClaimBtn");
-      const successEl = document.getElementById("taskModalSuccessMsg");
       if (modalBtn) {
-        modalBtn.innerText = "Claiming...";
+        modalBtn.innerText = "🎁 🌸 Claimed";
+        modalBtn.classList.add("claimed");
         modalBtn.disabled = true;
       }
 
+      launchFlowerConfettiBurst();
+      localStorage.setItem(getTaskCooldownKey(taskKey), String(Date.now()));
+      const optimisticBal = Number((Number((currentUserRecord && currentUserRecord.balance) || 0) + rewardAmt).toFixed(2));
+      const optimisticBonus = Number((Number((currentUserRecord && currentUserRecord.bonus) || 0) + rewardAmt).toFixed(2));
+      if (currentUserRecord) {
+        currentUserRecord.balance = optimisticBal;
+        currentUserRecord.bonus = optimisticBonus;
+      }
+      saveSessionState();
+      renderBalanceText();
+      refreshDailyTaskButtonsUI();
+
       try {
         const userId = await ensureUserId();
-        const latestRows = await sbFetch(`/users?id=eq.${encodeURIComponent(userId)}&select=balance,bonus`);
-        const dbUser = Array.isArray(latestRows) && latestRows.length ? latestRows[0] : currentUserRecord;
-        const prevBal = Number((dbUser && dbUser.balance) || (currentUserRecord && currentUserRecord.balance) || 0);
-        const prevBonus = Number((dbUser && dbUser.bonus) || (currentUserRecord && currentUserRecord.bonus) || 0);
-        const nextBal = Number((prevBal + rewardAmt).toFixed(2));
-        const nextBonus = Number((prevBonus + rewardAmt).toFixed(2));
+        if (userId) {
+          const latestRows = await sbFetch(`/users?id=eq.${encodeURIComponent(userId)}&select=balance,bonus`);
+          const dbUser = Array.isArray(latestRows) && latestRows.length ? latestRows[0] : currentUserRecord;
+          const prevBal = Number((dbUser && dbUser.balance) || 0);
+          const prevBonus = Number((dbUser && dbUser.bonus) || 0);
+          const nextBal = Number((prevBal + rewardAmt).toFixed(2));
+          const nextBonus = Number((prevBonus + rewardAmt).toFixed(2));
 
-        await sbFetch(`/users?id=eq.${encodeURIComponent(userId)}`, {
-          method: "PATCH",
-          headers: { "Prefer": "return=representation" },
-          body: JSON.stringify({
-            balance: nextBal,
-            bonus: nextBonus
-          })
-        });
+          await sbFetch(`/users?id=eq.${encodeURIComponent(userId)}`, {
+            method: "PATCH",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({
+              balance: nextBal,
+              bonus: nextBonus
+            })
+          });
 
-        await sbFetch("/transactions", {
-          method: "POST",
-          headers: { "Prefer": "return=representation" },
-          body: JSON.stringify({
-            user_id: userId,
-            type: "referral_bonus",
-            amount: rewardAmt,
-            fee: 0,
-            net_amount: rewardAmt,
-            account_details: `🎁 ${labelText} +${rewardAmt} ETB`,
-            status: "approved"
-          })
-        });
+          await sbFetch("/transactions", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({
+              user_id: userId,
+              type: "referral_bonus",
+              amount: rewardAmt,
+              fee: 0,
+              net_amount: rewardAmt,
+              account_details: `🎁 ${labelText} +${rewardAmt} ETB`,
+              status: "approved"
+            })
+          });
 
-        localStorage.setItem(getTaskCooldownKey(taskKey), String(Date.now()));
-        if (currentUserRecord) {
-          currentUserRecord.balance = nextBal;
-          currentUserRecord.bonus = nextBonus;
+          if (currentUserRecord) {
+            currentUserRecord.balance = nextBal;
+            currentUserRecord.bonus = nextBonus;
+          }
+          saveSessionState();
+          renderBalanceText();
+          await loadUserDataFromSupabase();
         }
-        saveSessionState();
-        renderBalanceText();
-        launchFlowerConfettiBurst();
+      } catch (_) {}
 
-        if (modalBtn) {
-          modalBtn.innerText = "Claimed";
-          modalBtn.classList.add("claimed");
-          modalBtn.disabled = true;
-        }
-        if (successEl) {
-          successEl.innerText = `🎁 Claimed +${rewardAmt}.00 ETB`;
-          successEl.classList.add("show");
-        }
+      isClaimingDailyTask = false;
+      refreshDailyTaskButtonsUI();
+
+      taskCelebrationTimer = setTimeout(() => {
+        closeDailyTaskClaimCard();
         refreshDailyTaskButtonsUI();
-        await loadUserDataFromSupabase();
+      }, 2200);
+    }
 
-        taskCelebrationTimer = setTimeout(() => {
-          closeDailyTaskClaimCard();
-          refreshDailyTaskButtonsUI();
-        }, 2200);
-      } catch (err) {
-        showAppBanner("Daily task claim error: " + err.message, false);
-        if (modalBtn) {
-          modalBtn.innerText = "Claim";
-          modalBtn.disabled = false;
+    function launchFlowerConfettiBurst() {
+      const canvas = document.getElementById("confettiCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      canvas.style.display = "block";
+
+      const colors = ["#4ade80", "#38bdf8", "#facc15", "#f472b6", "#fb923c", "#a78bfa"];
+      const giftEmojis = ["🎁", "💐", "🌸", "✨"];
+      const petals = Array.from({ length: 95 }, (_, idx) => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        r: 4 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 3.2,
+        vy: 2.2 + Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.16,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        isCircle: Math.random() > 0.45,
+        isGift: idx % 2 === 0,
+        glyph: giftEmojis[idx % giftEmojis.length]
+      }));
+
+      const start = performance.now();
+      const duration = 2200;
+
+      function frame(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        petals.forEach(p => {
+          p.x += p.vx + Math.sin(elapsed * 0.004 + p.rot) * 0.6;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          if (p.isGift) {
+            ctx.font = "17px sans-serif";
+            ctx.fillText(p.glyph, -8, 6);
+          } else {
+            ctx.fillStyle = p.color;
+            if (p.isCircle) {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.r * 0.75, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+            }
+          }
+          ctx.restore();
+        });
+
+        if (elapsed < duration) {
+          requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.style.display = "none";
         }
-      } finally {
-        isClaimingDailyTask = false;
       }
+      requestAnimationFrame(frame);
     }
 
     function renderLiveFlowTicker() {
@@ -2116,71 +2277,6 @@
       return false;
     }
 
-    function launchFlowerConfettiBurst() {
-      const canvas = document.getElementById("confettiCanvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      canvas.style.display = "block";
-
-      const colors = ["#4ade80", "#38bdf8", "#facc15", "#f472b6", "#fb923c", "#a78bfa"];
-      const giftEmojis = ["🎁", "💐", "🌸", "✨"];
-      const petals = Array.from({ length: 95 }, (_, idx) => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * canvas.height * 0.4,
-        r: 4 + Math.random() * 6,
-        vx: (Math.random() - 0.5) * 3.2,
-        vy: 2.2 + Math.random() * 4.2,
-        rot: Math.random() * Math.PI * 2,
-        vRot: (Math.random() - 0.5) * 0.16,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        isCircle: Math.random() > 0.45,
-        isGift: idx % 4 === 0,
-        glyph: giftEmojis[idx % giftEmojis.length]
-      }));
-
-      const start = performance.now();
-      const duration = 2200;
-
-      function frame(now) {
-        const elapsed = now - start;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        petals.forEach(p => {
-          p.x += p.vx + Math.sin(elapsed * 0.004 + p.rot) * 0.6;
-          p.y += p.vy;
-          p.rot += p.vRot;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          if (p.isGift) {
-            ctx.font = "16px sans-serif";
-            ctx.fillText(p.glyph, -8, 6);
-          } else {
-            ctx.fillStyle = p.color;
-            if (p.isCircle) {
-              ctx.beginPath();
-              ctx.arc(0, 0, p.r * 0.75, 0, Math.PI * 2);
-              ctx.fill();
-            } else {
-              ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
-            }
-          }
-          ctx.restore();
-        });
-
-        if (elapsed < duration) {
-          requestAnimationFrame(frame);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          canvas.style.display = "none";
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-
     function showBonusClaimGateOnly() {
       if (bonusGateTimer) {
         clearTimeout(bonusGateTimer);
@@ -2229,7 +2325,6 @@
         if (msg) {
           msg.classList.add("show");
         }
-        launchFlowerConfettiBurst();
 
         bonusGateTimer = setTimeout(async () => {
           const gate = document.getElementById("bonus-claim-gate");
@@ -2701,7 +2796,7 @@
       }
 
       const targetEmail = emailInput || localStorage.getItem("ethio_email_" + phone) || "";
-      if (!targetEmail || !targetEmail.includes("@")) {
+      if (!targetEmail || !isValidEmailAddress(targetEmail)) {
         showAuthMsg("Please enter a valid email address for password reset!", true);
         return;
       }
@@ -2735,8 +2830,13 @@
       const emailInput = document.getElementById("resetEmailInput").value.trim();
       const otpInput = document.getElementById("otpCodeInput").value.trim();
       const newPass = document.getElementById("newPasswordInput").value;
-      if (!pendingOtpPhone || phone !== pendingOtpPhone || !otpInput || (pendingOtpCode && otpInput !== pendingOtpCode) || !newPass || newPass.length < 4) {
-        showAuthMsg("Please enter a valid reset code and new password!", true);
+      if (!pendingOtpPhone || phone !== pendingOtpPhone || !otpInput || (pendingOtpCode && otpInput !== pendingOtpCode)) {
+        showAuthMsg("Please enter a valid reset code!", true);
+        return;
+      }
+      const pwCheck = validateStrongPassword(newPass);
+      if (!pwCheck.valid) {
+        showAuthMsg(pwCheck.message, true);
         return;
       }
       try {
@@ -2749,7 +2849,7 @@
         if (!Array.isArray(updated) || !updated.length) {
           throw new Error("Phone number not found.");
         }
-        if (emailInput && emailInput.includes("@")) {
+        if (emailInput && isValidEmailAddress(emailInput)) {
           localStorage.setItem("ethio_email_" + phone, emailInput);
         }
         pendingOtpPhone = null;
@@ -2817,31 +2917,98 @@
     }
 
     async function registerUser() {
-      const fullName = document.getElementById("regFullName").value.trim();
-      const phone = document.getElementById("regUser").value.trim();
-      const email = document.getElementById("regEmail").value.trim();
-      const pass = document.getElementById("regPass").value;
-      const confirm = document.getElementById("regConfirm").value;
-      const agreed = document.getElementById("agreePolicyCheckbox").checked;
+      const fullNameEl = document.getElementById("regFullName");
+      const codeEl = document.getElementById("regCountryCode");
+      const phoneEl = document.getElementById("regUser");
+      const emailEl = document.getElementById("regEmail");
+      const passEl = document.getElementById("regPass");
+      const confirmEl = document.getElementById("regConfirm");
+      const agreedEl = document.getElementById("agreePolicyCheckbox");
+
+      const fullName = fullNameEl ? fullNameEl.value.trim() : "";
+      const countryCode = codeEl ? codeEl.value : "+251";
+      const rawPhone = phoneEl ? phoneEl.value.trim() : "";
+      const email = emailEl ? emailEl.value.trim() : "";
+      const pass = passEl ? passEl.value : "";
+      const confirm = confirmEl ? confirmEl.value : "";
+      const agreed = agreedEl ? agreedEl.checked : false;
+
+      let hasError = false;
+
+      if (!fullName) {
+        setFieldError("regFullName", "errRegFullName", true);
+        hasError = true;
+      } else {
+        clearFieldError("regFullName", "errRegFullName");
+      }
+
+      if (!rawPhone) {
+        setFieldError("regUser", "errRegUser", true);
+        hasError = true;
+      } else {
+        const phoneCheck = normalizeAndValidatePhoneInput(countryCode, rawPhone);
+        if (!phoneCheck.valid) {
+          setFieldErrorText("regUser", "errRegUser", phoneCheck.message);
+          hasError = true;
+        } else {
+          clearFieldError("regUser", "errRegUser");
+        }
+      }
+
+      if (!email) {
+        setFieldError("regEmail", "errRegEmail", true);
+        hasError = true;
+      } else if (!isValidEmailAddress(email)) {
+        setFieldErrorText("regEmail", "errRegEmail", "Please enter a valid email address.");
+        hasError = true;
+      } else {
+        clearFieldError("regEmail", "errRegEmail");
+      }
+
+      if (!pass) {
+        setFieldError("regPass", "errRegPass", true);
+        hasError = true;
+      } else {
+        const pwCheck = validateStrongPassword(pass);
+        if (!pwCheck.valid) {
+          setFieldErrorText("regPass", "errRegPass", pwCheck.message);
+          hasError = true;
+        } else {
+          clearFieldError("regPass", "errRegPass");
+        }
+      }
+
+      if (!confirm) {
+        setFieldError("regConfirm", "errRegConfirm", true);
+        hasError = true;
+      } else if (pass !== confirm) {
+        setFieldErrorText("regConfirm", "errRegConfirm", "Passwords do not match. Please re-enter the same password.");
+        hasError = true;
+      } else {
+        clearFieldError("regConfirm", "errRegConfirm");
+      }
 
       if (!agreed) {
         updateRegisterButtonState();
-        showAuthMsg("Tick the checkbox first!", true);
+        setFieldError("agreePolicyCheckbox", "errRegAgree", true);
+        hasError = true;
+      } else {
+        clearFieldError("agreePolicyCheckbox", "errRegAgree");
+      }
+
+      if (hasError) {
+        showAuthMsg("Please fix the highlighted registration fields in red.", true);
         return;
       }
-      if (!fullName || !phone || !pass) {
-        showAuthMsg("Please enter full name, phone, and password!", true);
-        return;
-      }
-      if (pass !== confirm) {
-        showAuthMsg("Passwords do not match!", true);
-        return;
-      }
+
+      const phone = normalizeAndValidatePhoneInput(countryCode, rawPhone).fullPhone;
 
       try {
         const existing = await sbFetch(`/users?phone=eq.${encodeURIComponent(phone)}&select=id`);
         if (Array.isArray(existing) && existing.length > 0) {
-          throw new Error("Phone number already registered.");
+          setFieldErrorText("regUser", "errRegUser", "This phone number is already registered.");
+          showAuthMsg("Phone number already registered.", true);
+          return;
         }
 
         const passHash = await hashPassword(pass);
@@ -2873,6 +3040,7 @@
         localStorage.setItem("ethio_name_" + phone, fullName);
         if (email) localStorage.setItem("ethio_email_" + phone, email);
         document.getElementById("regFullName").value = "";
+        document.getElementById("regUser").value = "";
         document.getElementById("regEmail").value = "";
         document.getElementById("regPass").value = "";
         document.getElementById("regConfirm").value = "";
@@ -2917,33 +3085,50 @@
     }
 
     async function loginUser() {
-      const phone = document.getElementById("loginUser").value.trim();
+      const phoneInput = document.getElementById("loginUser").value.trim();
       const pass = document.getElementById("loginPass").value;
-      if (!phone || !pass) {
+      if (!phoneInput || !pass) {
         showAuthMsg("Please enter phone and password!", true);
         return;
       }
 
+      const candidates = [phoneInput];
+      if (!phoneInput.startsWith("+")) {
+        const digitsOnly = phoneInput.replace(/\D/g, "");
+        if (digitsOnly.startsWith("0") && digitsOnly.length > 1) {
+          candidates.push("+251" + digitsOnly.slice(1));
+        } else if (/^\d{8,12}$/.test(digitsOnly)) {
+          candidates.push("+251" + digitsOnly);
+          candidates.push("+254" + digitsOnly);
+        }
+      }
+
       try {
-        const users = await sbFetch(`/users?phone=eq.${encodeURIComponent(phone)}&select=*`);
-        if (!Array.isArray(users) || !users.length) {
+        let u = null;
+        for (const cand of candidates) {
+          const rows = await sbFetch(`/users?phone=eq.${encodeURIComponent(cand)}&select=*`);
+          if (Array.isArray(rows) && rows.length > 0) {
+            u = rows[0];
+            break;
+          }
+        }
+        if (!u) {
           throw new Error("Account not found. Please register first.");
         }
-        const u = users[0];
         const passHash = await hashPassword(pass);
         if (u.password_hash !== passHash && u.password_hash !== pass) {
           throw new Error("Invalid phone or password.");
         }
 
-        currentUser = phone;
-        const savedName = u.full_name || localStorage.getItem("ethio_name_" + phone) || phone;
+        currentUser = u.phone;
+        const savedName = u.full_name || localStorage.getItem("ethio_name_" + u.phone) || u.phone;
         currentFullName = savedName;
-        localStorage.setItem("ethio_name_" + phone, savedName);
+        localStorage.setItem("ethio_name_" + u.phone, savedName);
 
         currentUserRecord = {
           id: u.id,
           phone: u.phone,
-          email: localStorage.getItem("ethio_email_" + phone) || "",
+          email: localStorage.getItem("ethio_email_" + u.phone) || "",
           fullName: savedName,
           balance: Number(u.balance || 0),
           invested: Number(u.invested || 0),
@@ -3668,6 +3853,7 @@
       ensureAnnouncementCutoffSet();
       updateNotificationBellVisibility(false);
       runThreeSecondSplashScreen();
+      syncPhoneInputWithCountryCode();
       updateRegisterButtonState();
       renderEyeIconSvg(balanceHidden);
       refreshDailyTaskButtonsUI();
